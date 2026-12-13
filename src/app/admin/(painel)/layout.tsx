@@ -38,7 +38,7 @@ export default async function PainelLayout({ children }: { children: React.React
       <aside className="bg-navy-950 text-cream-100 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-2 p-4 lg:block">
           <Link href="/admin" className="flex items-center gap-2">
-            <LogoMark className="h-9 w-9" tone="light" />
+            <LogoMark className="h-7" tone="light" />
             <span className="font-display text-lg tracking-widest">PAINEL</span>
           </Link>
           <div className="text-right text-xs lg:mt-4 lg:text-left">
