@@ -11,7 +11,8 @@ export default async function MapaPage() {
   let rows: MapRow[] = [];
   if (isSupabaseConfigured) {
     const supabase = createPublicClient()!;
-    const { data } = await supabase.rpc("public_member_map");
+    const { data, error } = await supabase.rpc("public_member_map");
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     rows = (data ?? []) as MapRow[];
   }
   return (

@@ -16,12 +16,13 @@ export const metadata: Metadata = {
 export default async function NoticiasPage() {
   let items: News[] = [];
   if (isSupabaseConfigured) {
-    const { data } = await createPublicClient()!
+    const { data, error } = await createPublicClient()!
       .from("news")
       .select("id,slug,title,summary,image_url,image_alt,category,source_name,source_url,published_date,cta_label,cta_url,area")
       .eq("status", "publicado")
       .order("published_date", { ascending: false })
       .limit(120);
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as News[];
   }
   return (

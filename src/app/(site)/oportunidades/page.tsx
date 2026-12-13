@@ -16,13 +16,14 @@ export const metadata: Metadata = {
 export default async function OportunidadesPage() {
   let items: Opportunity[] = [];
   if (isSupabaseConfigured) {
-    const { data } = await createPublicClient()!
+    const { data, error } = await createPublicClient()!
       .from("public_opportunities")
       .select("*")
       .order("status", { ascending: true })
       .order("urgent", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(400);
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Opportunity[];
   }
   return (

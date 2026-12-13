@@ -12,7 +12,8 @@ export default async function HistoriasPage() {
   let items: Testimonial[] = [];
   if (isSupabaseConfigured) {
     const supabase = createPublicClient()!;
-    const { data } = await supabase.from("public_testimonials").select("*").order("reviewed_at", { ascending: false }).limit(60);
+    const { data, error } = await supabase.from("public_testimonials").select("*").order("reviewed_at", { ascending: false }).limit(60);
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Testimonial[];
   }
   return (

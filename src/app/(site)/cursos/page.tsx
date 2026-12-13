@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Cursos e capacitações", descriptio
 export default async function CursosPage() {
   let items: Course[] = [];
   if (isSupabaseConfigured) {
-    const { data } = await createPublicClient()!.from("courses").select("*").eq("status", "publicado").order("start_date", { ascending: true, nullsFirst: false }).limit(200);
+    const { data, error } = await createPublicClient()!.from("courses").select("*").eq("status", "publicado").order("start_date", { ascending: true, nullsFirst: false }).limit(200);
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Course[];
   }
   return (

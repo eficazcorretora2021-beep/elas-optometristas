@@ -22,6 +22,10 @@ async function loadHome() {
     supabase.from("suppliers").select("*").eq("status", "publicado").order("sponsored", { ascending: false }).order("name").limit(4),
     supabase.from("public_testimonials").select("*").order("reviewed_at", { ascending: false }).limit(3),
   ]);
+  // Se o banco falhar, não gravamos uma página vazia no cache: o erro faz o
+  // site continuar mostrando a última versão boa.
+  const failed = [highlights, news, opps, courses, suppliers, stories].find((r) => r.error);
+  if (failed) throw new Error("Falha ao ler o banco: " + failed.error!.message);
   const byArea: Record<string, News | undefined> = {};
   for (const n of (highlights.data ?? []) as News[]) if (n.area && !byArea[n.area]) byArea[n.area] = n;
   return {
@@ -52,7 +56,7 @@ export default async function Home() {
         <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="eyebrow text-gold-400">Rede Nacional de Mulheres Optometristas</p>
-            <h1 className="mt-4 text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.05] min-[400px]:text-5xl sm:text-6xl lg:text-7xl">
               ELAS <span className="text-gold-400">OPTOMETRISTAS</span>
             </h1>
             <p className="mt-5 font-display text-2xl italic text-gold-300 sm:text-3xl">{SLOGAN}</p>

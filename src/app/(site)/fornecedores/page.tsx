@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Fornecedores e equipamentos", descri
 export default async function FornecedoresPage() {
   let items: Supplier[] = [];
   if (isSupabaseConfigured) {
-    const { data } = await createPublicClient()!.from("suppliers").select("*").eq("status", "publicado").order("sponsored", { ascending: false }).order("name").limit(300);
+    const { data, error } = await createPublicClient()!.from("suppliers").select("*").eq("status", "publicado").order("sponsored", { ascending: false }).order("name").limit(300);
+    if (error) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Supplier[];
   }
   return (
