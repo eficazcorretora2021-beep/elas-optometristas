@@ -214,17 +214,35 @@ Funcionam como as notícias: clique na tela, depois no botão dourado (**+ Novo 
 
 ## 17. Imagens
 
+A tela **Imagens** tem duas partes: enviar fotos para usar em notícias, cursos e fornecedores, e trocar as **imagens fixas do site**.
+
+### Enviar uma foto para usar em um conteúdo
+
 1. Clique em **Imagens**.
 2. Clique em **Escolher arquivo** e selecione a foto (JPG, PNG ou WEBP). Ela é reduzida no seu computador antes do envio.
 3. Escolha a pasta (geral, notícias, cursos…) e clique em **Enviar**.
 4. Copie o link que aparece e cole no campo de imagem da notícia, curso ou fornecedor.
 
-![Tela de imagens](imagens/adm-imagens.jpg)
-*Tela de imagens*
+![Enviar foto para usar em conteúdos](imagens/adm-imagens.jpg)
+*Enviar foto para usar em conteúdos*
 
-Mais abaixo ficam as **ilustrações originais da rede**, livres para usar. Para trocar a imagem de uma notícia, abra a notícia, envie outra imagem no campo de imagem e salve.
+### Trocar as imagens fixas do site (capa, topo das páginas, destaques)
 
-> **Dica:** Use só imagens próprias ou com autorização de uso.
+São as ilustrações que o site usa por padrão: a capa da página inicial, os três destaques, o topo de cada página e a imagem dos conteúdos que não têm foto. Cada uma aparece num quadro com o nome do lugar onde é usada.
+
+1. Em **Imagens**, role até **Imagens fixas do site**.
+2. Encontre o quadro da imagem que quer trocar (por exemplo, **Capa da página inicial**).
+3. Clique em **Escolher arquivo** dentro do quadro e selecione a nova imagem.
+4. Clique em **Substituir**. Aparece a mensagem "Imagem trocada".
+5. Em até 5 minutos, o site passa a mostrar a nova imagem em todos os lugares onde a antiga aparecia.
+6. Para desfazer, clique em **Voltar ao original** no mesmo quadro.
+
+![Imagens fixas do site: Substituir e Voltar ao original (exemplo com a capa trocada)](imagens/adm-imagens-fixas.jpg)
+*Imagens fixas do site: Substituir e Voltar ao original (exemplo com a capa trocada)*
+
+Só a **administradora geral** pode trocar as imagens fixas.
+
+> **Dica:** Prefira imagens que fiquem bem sobre o fundo azul-escuro do site e que não tenham texto pequeno. Para a capa, use imagem quadrada ou horizontal. Use só imagens próprias ou com autorização de uso.
 
 ## 18. Administradoras do WhatsApp
 
