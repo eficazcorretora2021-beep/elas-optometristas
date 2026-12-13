@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-navy-950: #050f1f;
+  --color-navy-900: #0a1a33;
+  --color-navy-800: #102544;
+  --color-navy-700: #173257;
+  --color-navy-600: #22436f;
+  --color-navy-100: #e3e8f0;
+  --color-gold-700: #8f6f3a;
+  --color-gold-600: #a8864d;
+  --color-gold-500: #c2a26a;
+  --color-gold-400: #d4b98a;
+  --color-gold-300: #e4d1ad;
+  --color-gold-100: #f6eedf;
+  --color-cream-50: #fcfaf6;
+  --color-cream-100: #f7f2ea;
+  --color-cream-200: #efe6d8;
+  --color-ink: #1b2433;
+  --font-serif: var(--font-display), "Georgia", serif;
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream-50);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+/* Botões */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 disabled:opacity-60 disabled:cursor-not-allowed;
+}
+.btn-gold {
+  @apply btn bg-gold-500 text-navy-950 hover:bg-gold-400 shadow-sm;
+}
+.btn-navy {
+  @apply btn bg-navy-900 text-cream-50 hover:bg-navy-700;
+}
+.btn-outline {
+  @apply btn border border-gold-500 text-navy-900 hover:bg-gold-100;
+}
+.btn-outline-light {
+  @apply btn border border-gold-400/70 text-cream-50 hover:bg-white/10;
+}
+.btn-ghost {
+  @apply btn text-navy-800 hover:bg-cream-200;
+}
+.btn-danger {
+  @apply btn bg-red-700 text-white hover:bg-red-800;
+}
+.btn-sm {
+  @apply px-3.5 py-1.5 text-xs;
+}
+
+/* Formulários */
+.field-label {
+  @apply mb-1 block text-sm font-medium text-navy-900;
+}
+.field-input {
+  @apply w-full rounded-lg border border-cream-200 bg-white px-3 py-2.5 text-sm text-ink shadow-xs outline-none transition placeholder:text-slate-400 focus:border-gold-500 focus:ring-2 focus:ring-gold-300/60;
+}
+.field-hint {
+  @apply mt-1 text-xs text-slate-500;
+}
+.card {
+  @apply rounded-2xl border border-cream-200 bg-white shadow-[0_1px_2px_rgba(10,26,51,0.04),0_8px_24px_-12px_rgba(10,26,51,0.12)];
+}
+.eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.2em] text-gold-600;
+}
+.badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide;
+}
+.prose-elas p {
+  @apply mb-4 leading-relaxed;
+}
+
+.gold-rule {
+  background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+  height: 1px;
+}
+
+.hero-bg {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(194, 162, 106, 0.22), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(34, 67, 111, 0.65), transparent 60%),
+    linear-gradient(160deg, var(--color-navy-950), var(--color-navy-800));
 }

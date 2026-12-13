@@ -1,0 +1,158 @@
+export const SITE_NAME = "ELAS OPTOMETRISTAS";
+export const SLOGAN = "Uma visão. Muitas mulheres. Uma profissão mais forte.";
+export const SUBTITLE = "Rede Nacional de Mulheres Optometristas";
+
+export const REGIONS = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"] as const;
+export type Region = (typeof REGIONS)[number];
+
+export const STATES: { uf: string; name: string; region: Region }[] = [
+  { uf: "AC", name: "Acre", region: "Norte" },
+  { uf: "AL", name: "Alagoas", region: "Nordeste" },
+  { uf: "AP", name: "Amapá", region: "Norte" },
+  { uf: "AM", name: "Amazonas", region: "Norte" },
+  { uf: "BA", name: "Bahia", region: "Nordeste" },
+  { uf: "CE", name: "Ceará", region: "Nordeste" },
+  { uf: "DF", name: "Distrito Federal", region: "Centro-Oeste" },
+  { uf: "ES", name: "Espírito Santo", region: "Sudeste" },
+  { uf: "GO", name: "Goiás", region: "Centro-Oeste" },
+  { uf: "MA", name: "Maranhão", region: "Nordeste" },
+  { uf: "MT", name: "Mato Grosso", region: "Centro-Oeste" },
+  { uf: "MS", name: "Mato Grosso do Sul", region: "Centro-Oeste" },
+  { uf: "MG", name: "Minas Gerais", region: "Sudeste" },
+  { uf: "PA", name: "Pará", region: "Norte" },
+  { uf: "PB", name: "Paraíba", region: "Nordeste" },
+  { uf: "PR", name: "Paraná", region: "Sul" },
+  { uf: "PE", name: "Pernambuco", region: "Nordeste" },
+  { uf: "PI", name: "Piauí", region: "Nordeste" },
+  { uf: "RJ", name: "Rio de Janeiro", region: "Sudeste" },
+  { uf: "RN", name: "Rio Grande do Norte", region: "Nordeste" },
+  { uf: "RS", name: "Rio Grande do Sul", region: "Sul" },
+  { uf: "RO", name: "Rondônia", region: "Norte" },
+  { uf: "RR", name: "Roraima", region: "Norte" },
+  { uf: "SC", name: "Santa Catarina", region: "Sul" },
+  { uf: "SP", name: "São Paulo", region: "Sudeste" },
+  { uf: "SE", name: "Sergipe", region: "Nordeste" },
+  { uf: "TO", name: "Tocantins", region: "Norte" },
+];
+export const UFS = STATES.map((s) => s.uf);
+export const regionOf = (uf: string) => STATES.find((s) => s.uf === uf)?.region;
+
+export const JOB_TYPES: Record<string, string> = {
+  diaria: "Diária",
+  vaga_fixa: "Vaga fixa",
+  plantao: "Plantão",
+  substituicao: "Substituição",
+  acao_especifica: "Ação específica",
+  atendimento_otica: "Atendimento em ótica",
+  atendimento_empresarial: "Atendimento empresarial",
+  campanha_saude_visual: "Campanha de saúde visual",
+  parceria: "Parceria profissional",
+};
+
+export const SERVICE_TYPES: Record<string, string> = {
+  otica: "Ótica",
+  acao_especifica: "Ação específica",
+  empresarial: "Atendimento empresarial",
+  campanha: "Campanha de saúde visual",
+  outro: "Outro",
+};
+
+export const ORIGINS: Record<string, string> = {
+  contratante_direto: "Contratante direto",
+  grupo_whatsapp: "Grupo de WhatsApp",
+  grupo_profissional: "Grupo profissional",
+  instagram: "Instagram",
+  indicacao: "Indicação",
+  outro: "Outro",
+};
+
+export const OPP_STATUS: Record<string, string> = {
+  aguardando: "Aguardando aprovação",
+  publicada: "Publicada",
+  preenchida: "Preenchida",
+  expirada: "Expirada",
+  cancelada: "Cancelada",
+};
+
+export const EDUCATION: Record<string, string> = {
+  tecnica: "Técnica em Optometria",
+  tecnologa: "Tecnóloga em Optometria",
+  bacharel: "Bacharel em Optometria",
+  outra: "Outra formação relacionada",
+};
+
+export const REQUEST_STATUS: Record<string, string> = {
+  aguardando: "Aguardando análise",
+  aprovada: "Aprovada",
+  recusada: "Recusada",
+  info_solicitada: "Informações complementares solicitadas",
+};
+
+export const INVITE_STATUS: Record<string, string> = {
+  nao_enviado: "Convite não enviado",
+  enviado: "Convite enviado",
+  aceito: "Convite aceito",
+  nao_aceito: "Convite não aceito",
+  expirado: "Convite expirado",
+};
+
+export const REFUSAL_MESSAGE =
+  "Neste momento, não foi possível liberar seu ingresso na comunidade. Agradecemos seu interesse e esperamos recebê-la em outra oportunidade.";
+
+export const COURSE_KINDS: Record<string, string> = {
+  curso: "Curso",
+  congresso: "Congresso",
+  workshop: "Workshop",
+  palestra: "Palestra",
+  evento: "Evento",
+};
+export const MODALITIES: Record<string, string> = { online: "Online", presencial: "Presencial", hibrido: "Híbrido" };
+
+export const SUPPLIER_CATEGORIES: Record<string, string> = {
+  equipamentos: "Equipamentos optométricos",
+  instrumentos: "Instrumentos",
+  materiais: "Materiais profissionais",
+  lentes: "Lentes",
+  acessorios: "Acessórios",
+  manutencao: "Manutenção",
+  empresas: "Empresas do segmento",
+};
+
+export const HIGHLIGHT_AREAS: Record<string, { title: string; tagline: string }> = {
+  analisar: { title: "Vamos analisar", tagline: "Leitura crítica dos temas que afetam a profissão" },
+  denunciar: { title: "Vamos denunciar", tagline: "Relatos documentados, com moderação rigorosa" },
+  conhecer: { title: "Vamos conhecer esse assunto", tagline: "Informação clara para decidir melhor" },
+};
+
+export const CONTENT_STATUS: Record<string, string> = { rascunho: "Rascunho", publicado: "Publicado", arquivado: "Arquivado" };
+export const MODERATION_STATUS: Record<string, string> = { aguardando: "Aguardando", aprovado: "Aprovado", recusado: "Recusado" };
+
+export const REPORT_STATUS: Record<string, string> = {
+  recebido: "Recebido",
+  em_analise: "Em análise",
+  documentacao_solicitada: "Documentação solicitada",
+  procedente: "Procedente",
+  improcedente: "Improcedente",
+  arquivado: "Arquivado",
+};
+
+export const ROLES: Record<string, { label: string; description: string }> = {
+  admin_geral: { label: "Administradora geral", description: "Acesso total, equipe, configurações, exportação e histórico." },
+  moderadora: { label: "Moderadora", description: "Cadastros, depoimentos, relatos (denúncias) e mensagens." },
+  oportunidades: { label: "Responsável por oportunidades", description: "Mural de vagas e oportunidades." },
+  noticias: { label: "Responsável por notícias", description: "Notícias, destaques, cursos, fornecedores e agenda." },
+};
+
+export const FEATURES: Record<string, { title: string; description: string }> = {
+  banco_talentos: { title: "Banco de talentos", description: "Perfis profissionais autorizados para contratantes encontrarem optometristas." },
+  agenda_eventos: { title: "Agenda de eventos", description: "Eventos, encontros e datas importantes da Optometria." },
+  biblioteca: { title: "Biblioteca profissional", description: "Materiais técnicos, normas e referências selecionadas." },
+  enquetes: { title: "Enquetes nacionais", description: "Pesquisas rápidas para ouvir a opinião das profissionais." },
+  networking: { title: "Networking", description: "Conexões entre profissionais por região e área de atuação." },
+  empreendedoras: { title: "Mulheres empreendedoras", description: "Espaço para quem empreende na Optometria." },
+  sugestoes: { title: "Canal de sugestões", description: "Envie ideias para a rede crescer." },
+  congressos: { title: "Congressos", description: "Divulgação de congressos e grandes eventos do setor." },
+  patrocinadores: { title: "Patrocinadores", description: "Empresas que apoiam a rede." },
+  newsletter: { title: "Newsletter", description: "Novidades da rede no seu e-mail." },
+  mapa: { title: "Mapa nacional", description: "Onde estão as integrantes da rede." },
+};

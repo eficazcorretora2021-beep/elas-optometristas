@@ -1,0 +1,105 @@
+"use client";
+import { useActionState } from "react";
+import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings } from "@/app/admin/actions";
+import { FormAlert, SubmitButton } from "@/components/ui/form";
+import { ROLES } from "@/lib/constants";
+
+export function UploadImageForm() {
+  const [state, action] = useActionState(uploadImageAction, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <h2 className="text-lg font-semibold text-navy-900">Enviar imagem</h2>
+      <div className="flex flex-wrap gap-2">
+        <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="text-sm" />
+        <select name="folder" className="field-input w-44">
+          {["geral", "noticias", "cursos", "fornecedores", "eventos"].map((f) => <option key={f}>{f}</option>)}
+        </select>
+        <SubmitButton className="btn-navy btn-sm">Enviar</SubmitButton>
+      </div>
+      <p className="field-hint">JPG, PNG ou WEBP, até 5 MB. Use apenas imagens próprias ou com autorização de uso.</p>
+      <FormAlert state={state} />
+      {state?.data?.url && <input readOnly value={state.data.url} className="field-input font-mono text-xs" onFocus={(e) => e.target.select()} />}
+    </form>
+  );
+}
+
+export function WhatsappAdminForm({ a }: { a?: { id: string; name: string; phone: string; notes: string | null; active: boolean } }) {
+  const [state, action] = useActionState(saveWhatsappAdmin, null);
+  return (
+    <form action={action} className="grid gap-2 sm:grid-cols-[1fr_180px_1fr_auto_auto] sm:items-center">
+      {a && <input type="hidden" name="id" value={a.id} />}
+      <input name="name" defaultValue={a?.name} placeholder="Nome" className="field-input" required />
+      <input name="phone" defaultValue={a?.phone} placeholder="Telefone" className="field-input" required />
+      <input name="notes" defaultValue={a?.notes ?? ""} placeholder="Observações" className="field-input" />
+      <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="active" defaultChecked={a ? a.active : true} className="accent-navy-800" /> Ativa</label>
+      <SubmitButton className="btn-navy btn-sm" pendingText="...">{a ? "Salvar" : "Adicionar"}</SubmitButton>
+      {state?.error && <p className="text-xs text-red-700 sm:col-span-5">{state.error}</p>}
+      {state?.ok && <p className="text-xs text-emerald-700 sm:col-span-5">{state.message}</p>}
+    </form>
+  );
+}
+
+export function InviteForm() {
+  const [state, action] = useActionState(inviteTeamMember, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <h2 className="text-lg font-semibold text-navy-900">Convidar pessoa para o painel</h2>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <input name="full_name" placeholder="Nome" className="field-input" />
+        <input name="email" type="email" placeholder="E-mail" className="field-input" required />
+        <select name="role" className="field-input" required>
+          <option value="">Função</option>
+          {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select>
+      </div>
+      <FormAlert state={state} />
+      <SubmitButton className="btn-navy btn-sm">Enviar convite por e-mail</SubmitButton>
+    </form>
+  );
+}
+
+export function SettingsForm({ section, title, fields, values }: { section: string; title: string; fields: { name: string; label: string; textarea?: boolean; hint?: string }[]; values: Record<string, string> }) {
+  const [state, action] = useActionState(saveSettings, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <input type="hidden" name="key" value={section} />
+      <h2 className="text-lg font-semibold text-navy-900">{title}</h2>
+      <div className="grid gap-3 md:grid-cols-2">
+        {fields.map((f) => (
+          <div key={f.name} className={f.textarea ? "md:col-span-2" : ""}>
+            <label className="field-label" htmlFor={`${section}-${f.name}`}>{f.label}</label>
+            {f.textarea ? (
+              <textarea id={`${section}-${f.name}`} name={f.name} defaultValue={values[f.name] ?? ""} rows={3} className="field-input" />
+            ) : (
+              <input id={`${section}-${f.name}`} name={f.name} defaultValue={values[f.name] ?? ""} className="field-input" />
+            )}
+            {f.hint && <p className="field-hint">{f.hint}</p>}
+          </div>
+        ))}
+      </div>
+      <FormAlert state={state} />
+      <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
+    </form>
+  );
+}
+
+export function FeaturesForm({ features, values }: { features: Record<string, { title: string; description: string }>; values: Record<string, boolean> }) {
+  const [state, action] = useActionState(saveSettings, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <input type="hidden" name="key" value="recursos" />
+      <h2 className="text-lg font-semibold text-navy-900">Áreas com ativação gradual</h2>
+      <div className="grid gap-2 md:grid-cols-2">
+        {Object.entries(features).map(([k, f]) => (
+          <label key={k} className="flex items-start gap-3 rounded-lg border border-cream-200 bg-white p-3 text-sm">
+            <input type="hidden" name="recursos_keys" value={k} />
+            <input type="checkbox" name={`r_${k}`} defaultChecked={values[k] === true} className="mt-0.5 h-4 w-4 accent-navy-800" />
+            <span><strong>{f.title}</strong><br /><span className="text-slate-500">{f.description}</span></span>
+          </label>
+        ))}
+      </div>
+      <FormAlert state={state} />
+      <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
+    </form>
+  );
+}

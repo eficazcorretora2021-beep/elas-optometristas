@@ -1,0 +1,368 @@
+"use server";
+
+import { randomUUID } from "crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireStaff, type Role } from "@/lib/auth";
+import { ENTITIES, type FieldDef } from "@/lib/entities";
+import { normalizePhone, slugify } from "@/lib/format";
+import { UFS, regionOf } from "@/lib/constants";
+import { SITE_URL } from "@/lib/env";
+import type { ActionState } from "@/components/ui/form";
+
+const s = (fd: FormData, k: string) => {
+  const v = fd.get(k);
+  return typeof v === "string" ? v.trim() : "";
+};
+
+// ---------------------------------------------------------------------------
+// Upload de imagem pública (bucket public-images)
+// ---------------------------------------------------------------------------
+async function uploadPublicImage(file: File, folder: string): Promise<{ url?: string; error?: string }> {
+  if (file.size > 5 * 1024 * 1024) return { error: "Imagem acima de 5 MB." };
+  const buf = Buffer.from(await file.arrayBuffer());
+  let ext = "";
+  let type = "";
+  if (buf[0] === 0xff && buf[1] === 0xd8) [ext, type] = ["jpg", "image/jpeg"];
+  else if (buf[0] === 0x89 && buf[1] === 0x50) [ext, type] = ["png", "image/png"];
+  else if (buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP") [ext, type] = ["webp", "image/webp"];
+  else return { error: "Use imagens JPG, PNG ou WEBP." };
+  const supabase = await createClient();
+  const path = `${folder}/${randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("public-images").upload(path, buf, { contentType: type });
+  if (error) return { error: "Falha ao enviar a imagem: " + error.message };
+  return { url: supabase.storage.from("public-images").getPublicUrl(path).data.publicUrl };
+}
+
+export async function uploadImageAction(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  await requireStaff();
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Escolha uma imagem." };
+  const folder = ["noticias", "cursos", "fornecedores", "eventos", "geral"].includes(s(fd, "folder")) ? s(fd, "folder") : "geral";
+  const r = await uploadPublicImage(file, folder);
+  if (r.error) return { error: r.error };
+  revalidatePath("/admin/imagens");
+  return { ok: true, message: "Imagem enviada.", data: { url: r.url! } };
+}
+
+export async function deleteImageAction(fd: FormData) {
+  await requireStaff("admin_geral", "noticias");
+  const path = s(fd, "path");
+  if (!/^[a-z]+\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path)) return;
+  const supabase = await createClient();
+  await supabase.storage.from("public-images").remove([path]);
+  revalidatePath("/admin/imagens");
+}
+
+// ---------------------------------------------------------------------------
+// CRUD genérico (notícias, oportunidades, cursos, fornecedores, eventos)
+// ---------------------------------------------------------------------------
+async function parseField(f: FieldDef, fd: FormData): Promise<{ value?: unknown; error?: string }> {
+  const raw = s(fd, f.name);
+  switch (f.type) {
+    case "checkbox":
+      return { value: fd.get(f.name) === "on" };
+    case "phone": {
+      if (!raw) return { value: null };
+      const p = normalizePhone(raw);
+      return p ? { value: p } : { error: `${f.label}: telefone inválido` };
+    }
+    case "uf":
+      if (!raw) return f.required ? { error: `${f.label} é obrigatório` } : { value: null };
+      return UFS.includes(raw) ? { value: raw } : { error: `${f.label} inválido` };
+    case "url":
+      if (!raw) return { value: null };
+      return /^https?:\/\//.test(raw) ? { value: raw } : { error: `${f.label}: o link deve começar com https://` };
+    case "image": {
+      const file = fd.get(`${f.name}__file`);
+      if (file instanceof File && file.size > 0) {
+        const r = await uploadPublicImage(file, "geral");
+        return r.error ? { error: r.error } : { value: r.url };
+      }
+      return { value: raw || null };
+    }
+    case "images":
+      return { value: raw.split(/\s+/).filter((u) => /^https?:\/\//.test(u)).slice(0, 12) };
+    case "datetime":
+      if (!raw) return f.required ? { error: `${f.label} é obrigatório` } : { value: null };
+      return { value: new Date(raw + ":00-03:00").toISOString() };
+    default:
+      if (!raw) return f.required ? { error: `${f.label} é obrigatório` } : { value: null };
+      if (f.max && raw.length > f.max) return { error: `${f.label}: máximo de ${f.max} caracteres` };
+      return { value: raw };
+  }
+}
+
+export async function saveEntity(entityKey: string, id: string | null, _: ActionState | null, fd: FormData): Promise<ActionState> {
+  const def = ENTITIES[entityKey];
+  if (!def) return { error: "Tipo inválido." };
+  const staff = await requireStaff(...def.roles);
+  const row: Record<string, unknown> = {};
+  for (const f of def.fields) {
+    const r = await parseField(f, fd);
+    if (r.error) return { error: r.error };
+    row[f.name] = r.value;
+  }
+  if (def.table === "news") {
+    row.slug = slugify(String(row.slug || row.title || "")) || `noticia-${Date.now()}`;
+    row.updated_by = staff.id;
+    if (!id) row.created_by = staff.id;
+  }
+  if (def.table === "opportunities") {
+    row.region = row.state ? regionOf(String(row.state)) : null;
+    if (row.status === "publicada") {
+      row.reviewed_by = staff.id;
+      if (!id) row.published_at = new Date().toISOString();
+    }
+  }
+  const supabase = await createClient();
+  const q = id ? supabase.from(def.table).update(row).eq("id", id) : supabase.from(def.table).insert(row);
+  const { error } = await q;
+  if (error) {
+    if (error.code === "23505") return { error: "Já existe um registro com este endereço (URL). Altere o campo Endereço." };
+    if (error.code === "23514") return { error: "Algum campo não passou na validação. Em VAMOS DENUNCIAR, marque 'verificada' e preencha a nota de verificação. Datas finais devem ser posteriores às iniciais." };
+    if (error.code === "42501") return { error: "Sua função não tem permissão para esta ação." };
+    return { error: "Não foi possível salvar: " + error.message };
+  }
+  revalidatePath("/", "layout");
+  redirect(`/admin/conteudo/${entityKey}?ok=1`);
+}
+
+export async function setEntityStatus(fd: FormData) {
+  const def = ENTITIES[s(fd, "entity")];
+  if (!def?.statusField) return;
+  const staff = await requireStaff(...def.roles);
+  const status = s(fd, "status");
+  if (!def.statusOptions || !(status in def.statusOptions)) return;
+  const supabase = await createClient();
+  const patch: Record<string, unknown> = { [def.statusField]: status };
+  if (def.table === "opportunities" && status === "publicada") {
+    patch.reviewed_by = staff.id;
+    patch.published_at = new Date().toISOString();
+  }
+  await supabase.from(def.table).update(patch).eq("id", s(fd, "id"));
+  revalidatePath("/", "layout");
+}
+
+export async function deleteEntity(fd: FormData) {
+  const def = ENTITIES[s(fd, "entity")];
+  if (!def) return;
+  await requireStaff("admin_geral");
+  const supabase = await createClient();
+  await supabase.from(def.table).delete().eq("id", s(fd, "id"));
+  revalidatePath("/", "layout");
+  redirect(`/admin/conteudo/${s(fd, "entity")}?ok=1`);
+}
+
+// ---------------------------------------------------------------------------
+// Solicitações de ingresso
+// ---------------------------------------------------------------------------
+export async function decideMembership(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  const staff = await requireStaff("moderadora");
+  const id = s(fd, "id");
+  const decision = s(fd, "decision");
+  const supabase = await createClient();
+  const patch: Record<string, unknown> = { reviewed_by: staff.id, internal_note: s(fd, "internal_note") || null };
+  if (decision === "aprovada") {
+    const invite = s(fd, "invite_link");
+    if (invite && !/^https:\/\//.test(invite)) return { error: "O link de convite deve começar com https://" };
+    const wa = s(fd, "whatsapp_admin_id");
+    if (!wa) return { error: "Selecione a administradora responsável pelo convite." };
+    Object.assign(patch, {
+      status: "aprovada",
+      decided_at: new Date().toISOString(),
+      whatsapp_admin_id: wa,
+      invite_link: invite || null,
+      message_to_applicant: s(fd, "message_to_applicant") || null,
+    });
+  } else if (decision === "recusada") {
+    Object.assign(patch, { status: "recusada", decided_at: new Date().toISOString(), invite_link: null, message_to_applicant: null });
+  } else if (decision === "info_solicitada") {
+    const msg = s(fd, "message_to_applicant");
+    if (msg.length < 10) return { error: "Escreva quais informações complementares são necessárias." };
+    Object.assign(patch, { status: "info_solicitada", message_to_applicant: msg });
+  } else if (decision === "aguardando") {
+    Object.assign(patch, { status: "aguardando", decided_at: null });
+  } else return { error: "Decisão inválida." };
+  const { error } = await supabase.from("membership_requests").update(patch).eq("id", id);
+  if (error) return { error: "Não foi possível salvar: " + error.message };
+  revalidatePath(`/admin/cadastros/${id}`);
+  revalidatePath("/admin/cadastros");
+  return { ok: true, message: "Decisão registrada." };
+}
+
+export async function setInviteStatus(fd: FormData) {
+  await requireStaff("moderadora");
+  const status = s(fd, "invite_status");
+  if (!["nao_enviado", "enviado", "aceito", "nao_aceito", "expirado"].includes(status)) return;
+  const supabase = await createClient();
+  await supabase
+    .from("membership_requests")
+    .update({ invite_status: status, ...(status === "enviado" ? { invite_sent_at: new Date().toISOString() } : {}) })
+    .eq("id", s(fd, "id"));
+  revalidatePath(`/admin/cadastros/${s(fd, "id")}`);
+}
+
+export async function deleteMembership(fd: FormData) {
+  await requireStaff("admin_geral");
+  const supabase = await createClient();
+  const { data } = await supabase.from("membership_requests").select("photo_path").eq("id", s(fd, "id")).maybeSingle();
+  if (data?.photo_path) await supabase.storage.from("submissions").remove([data.photo_path]);
+  await supabase.from("membership_requests").delete().eq("id", s(fd, "id"));
+  redirect("/admin/cadastros?ok=1");
+}
+
+// ---------------------------------------------------------------------------
+// Depoimentos
+// ---------------------------------------------------------------------------
+export async function moderateTestimonial(fd: FormData) {
+  const staff = await requireStaff("moderadora");
+  const id = s(fd, "id");
+  const decision = s(fd, "decision");
+  const supabase = await createClient();
+  if (decision === "excluir") {
+    const { data } = await supabase.from("testimonials").select("photo_path").eq("id", id).maybeSingle();
+    if (data?.photo_path) await supabase.storage.from("submissions").remove([data.photo_path]);
+    await supabase.from("testimonials").delete().eq("id", id);
+  } else if (decision === "aprovado" || decision === "recusado" || decision === "aguardando") {
+    const patch: Record<string, unknown> = { status: decision, reviewed_by: staff.id, reviewed_at: new Date().toISOString() };
+    if (decision === "aprovado") {
+      const { data } = await supabase.from("testimonials").select("photo_path,photo_url,consent_image").eq("id", id).maybeSingle();
+      if (data?.consent_image && data.photo_path && !data.photo_url) {
+        const dest = `depoimentos/${randomUUID()}.${data.photo_path.split(".").pop()}`;
+        const { error } = await supabase.storage.from("submissions").copy(data.photo_path, dest, { destinationBucket: "public-images" });
+        if (!error) patch.photo_url = supabase.storage.from("public-images").getPublicUrl(dest).data.publicUrl;
+      }
+    }
+    await supabase.from("testimonials").update(patch).eq("id", id);
+  }
+  revalidatePath("/admin/depoimentos");
+  revalidatePath("/historias");
+  revalidatePath("/");
+}
+
+// ---------------------------------------------------------------------------
+// Relatos, mensagens, LGPD, newsletter
+// ---------------------------------------------------------------------------
+export async function updateReport(fd: FormData) {
+  const staff = await requireStaff("moderadora");
+  const supabase = await createClient();
+  await supabase
+    .from("reports")
+    .update({ status: s(fd, "status"), moderator_note: s(fd, "moderator_note") || null, handled_by: staff.id })
+    .eq("id", s(fd, "id"));
+  revalidatePath("/admin/denuncias");
+}
+
+export async function updateMessage(fd: FormData) {
+  await requireStaff("moderadora");
+  const supabase = await createClient();
+  await supabase.from("contact_messages").update({ status: s(fd, "status") }).eq("id", s(fd, "id"));
+  revalidatePath("/admin/mensagens");
+}
+
+export async function updatePrivacyRequest(fd: FormData) {
+  await requireStaff("admin_geral");
+  const supabase = await createClient();
+  await supabase.from("privacy_requests").update({ status: s(fd, "status"), response_note: s(fd, "response_note") || null }).eq("id", s(fd, "id"));
+  revalidatePath("/admin/privacidade");
+}
+
+// ---------------------------------------------------------------------------
+// Administradoras do WhatsApp
+// ---------------------------------------------------------------------------
+export async function saveWhatsappAdmin(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  await requireStaff("admin_geral");
+  const name = s(fd, "name");
+  const phone = normalizePhone(s(fd, "phone"));
+  if (name.length < 2) return { error: "Informe o nome." };
+  if (!phone) return { error: "Telefone inválido (use DDD + número)." };
+  const row = { name, phone, notes: s(fd, "notes") || null, active: fd.get("active") === "on" };
+  const supabase = await createClient();
+  const id = s(fd, "id");
+  const { error } = id ? await supabase.from("whatsapp_admins").update(row).eq("id", id) : await supabase.from("whatsapp_admins").insert(row);
+  if (error) return { error: error.message };
+  revalidatePath("/admin/administradoras");
+  return { ok: true, message: "Salvo." };
+}
+
+export async function deleteWhatsappAdmin(fd: FormData) {
+  await requireStaff("admin_geral");
+  const supabase = await createClient();
+  await supabase.from("whatsapp_admins").delete().eq("id", s(fd, "id"));
+  revalidatePath("/admin/administradoras");
+}
+
+// ---------------------------------------------------------------------------
+// Equipe do painel (papéis)
+// ---------------------------------------------------------------------------
+const ROLE_VALUES: Role[] = ["admin_geral", "moderadora", "oportunidades", "noticias"];
+
+export async function updateTeamMember(fd: FormData) {
+  const me = await requireStaff("admin_geral");
+  const id = s(fd, "id");
+  if (id === me.id) return;
+  const role = s(fd, "role");
+  const supabase = await createClient();
+  await supabase
+    .from("profiles")
+    .update({ role: ROLE_VALUES.includes(role as Role) ? role : null, active: fd.get("active") === "on" })
+    .eq("id", id);
+  revalidatePath("/admin/equipe");
+}
+
+export async function inviteTeamMember(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  await requireStaff("admin_geral");
+  const email = s(fd, "email").toLowerCase();
+  const role = s(fd, "role") as Role;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "E-mail inválido." };
+  if (!ROLE_VALUES.includes(role)) return { error: "Escolha a função." };
+  const admin = createAdminClient();
+  if (!admin) return { error: "Convites automáticos exigem a chave secreta configurada na hospedagem (SUPABASE_SECRET_KEY). Veja o manual." };
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${SITE_URL}/admin/auth/confirm?next=/admin/conta`,
+    data: { full_name: s(fd, "full_name") },
+  });
+  if (error || !data.user) return { error: "Não foi possível convidar: " + (error?.message ?? "erro desconhecido") };
+  await admin.from("profiles").upsert({ id: data.user.id, email, full_name: s(fd, "full_name"), role, active: true });
+  revalidatePath("/admin/equipe");
+  return { ok: true, message: `Convite enviado para ${email}.` };
+}
+
+// ---------------------------------------------------------------------------
+// Configurações institucionais e redes sociais
+// ---------------------------------------------------------------------------
+const SETTINGS_KEYS: Record<string, string[]> = {
+  institucional: ["nome", "slogan", "subtitulo", "apresentacao", "missao", "email_contato", "email_privacidade"],
+  redes_sociais: ["instagram_usuario", "instagram_url", "whatsapp_publico", "facebook_url", "linkedin_url", "youtube_url"],
+  seo: ["google_site_verification", "analytics_id"],
+};
+
+export async function saveSettings(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  const staff = await requireStaff("admin_geral");
+  const supabase = await createClient();
+  const key = s(fd, "key");
+  let value: Record<string, unknown>;
+  if (key === "recursos") {
+    value = Object.fromEntries(fd.getAll("recursos_keys").map((k) => [String(k), fd.get(`r_${k}`) === "on"]));
+  } else if (SETTINGS_KEYS[key]) {
+    value = Object.fromEntries(SETTINGS_KEYS[key].map((k) => [k, s(fd, k)]));
+    for (const [k, v] of Object.entries(value)) {
+      if (k.endsWith("_url") && v && !/^https:\/\//.test(String(v))) return { error: `O campo ${k} deve começar com https://` };
+    }
+  } else return { error: "Seção inválida." };
+  const { error } = await supabase.from("site_settings").upsert({ key, value, updated_by: staff.id });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Configurações salvas." };
+}
+
+export async function runExpireOpportunities() {
+  await requireStaff("oportunidades");
+  // A expiração também acontece automaticamente; aqui só atualiza o status visível no painel.
+  const supabase = await createClient();
+  await supabase.from("opportunities").update({ status: "expirada" }).in("status", ["publicada", "aguardando"]).lt("expires_on", new Date().toISOString().slice(0, 10));
+  revalidatePath("/admin/conteudo/oportunidades");
+}
