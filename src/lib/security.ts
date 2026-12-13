@@ -27,8 +27,9 @@ export async function antiSpam(
   max = 5,
 ): Promise<string | null> {
   if (String(formData.get("website_hp") ?? "").length > 0) return "Envio bloqueado.";
-  const started = Number(formData.get("form_ts") ?? 0);
-  if (!started || Date.now() - started < 3000) return "Envio muito rápido. Aguarde alguns segundos e tente de novo.";
+  // form_ts = milissegundos que a pessoa passou com o formulário aberto.
+  const elapsed = Number(formData.get("form_ts") ?? 0);
+  if (!Number.isFinite(elapsed) || elapsed < 3000) return "Envio muito rápido. Aguarde alguns segundos e tente de novo.";
   const { data, error } = await supabase.rpc("register_submission", {
     p_ip_hash: await ipHash(),
     p_kind: kind,

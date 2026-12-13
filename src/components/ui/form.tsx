@@ -11,11 +11,12 @@ export function AntiSpam() {
     const input = ref.current;
     const form = input?.form;
     if (!input || !form) return;
-    // Horário em que o formulário apareceu. O React limpa o formulário depois de
-    // cada envio, então o valor é recolocado sempre que os dados são montados.
-    const startedAt = String(new Date().getTime());
-    input.value = startedAt;
-    const onFormData = (e: FormDataEvent) => e.formData.set("form_ts", startedAt);
+    // Tempo (ms) entre o formulário aparecer e ser enviado. Medido no próprio
+    // navegador, para não depender do relógio do aparelho estar certo. O React
+    // limpa o formulário depois de cada envio, por isso o valor é posto na hora.
+    const shownAt = performance.now();
+    const onFormData = (e: FormDataEvent) =>
+      e.formData.set("form_ts", String(Math.round(performance.now() - shownAt)));
     form.addEventListener("formdata", onFormData);
     return () => form.removeEventListener("formdata", onFormData);
   }, []);
