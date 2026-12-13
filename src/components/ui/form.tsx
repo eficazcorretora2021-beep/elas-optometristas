@@ -8,7 +8,9 @@ export type ActionState = { ok?: boolean; error?: string; message?: string; fiel
 export function AntiSpam() {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (ref.current) ref.current.value = String(new Date().getTime());
+    // Grava como valor padrão: o React limpa o formulário depois de cada envio
+    // (form reset), e assim o horário de início continua preenchido.
+    if (ref.current) ref.current.defaultValue = String(new Date().getTime());
   }, []);
   return (
     <>
