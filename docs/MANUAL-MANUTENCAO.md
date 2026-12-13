@@ -6,13 +6,13 @@
 |---|---|---|---|
 | GitHub | Código-fonte | Gratuito | Repositório `eficazcorretora2021-beep/elas-optometristas`. Cada envio para `main` publica o site automaticamente. |
 | Supabase | Banco, login e imagens | Free | 500 MB de banco, 1 GB de arquivos. **Projetos gratuitos são pausados após 7 dias sem atividade**; basta reativar no painel do Supabase. Para evitar pausa e ter backups automáticos, considere o plano Pro. |
-| Cloudflare Workers | Hospedagem com HTTPS | Free | Permite uso comercial. Limites: 100 mil acessos às páginas por dia, 10 ms de CPU por acesso, KV com 1.000 gravações/dia. Se aparecer o **erro 1102** (limite de CPU), assine o Workers Paid (US$ 5/mês) em Workers & Pages → Plans. |
+| Cloudflare Workers | Hospedagem com HTTPS | Free | Permite uso comercial. Limites: 100 mil acessos às páginas por dia, 10 ms de CPU por acesso, D1 (cache das páginas) com 100 mil gravações/dia. Se aparecer o **erro 1102** (limite de CPU), assine o Workers Paid (US$ 5/mês) em Workers & Pages → Plans. |
 
 ## Endereços atuais
 - Site: https://elas-optometristas.eficaz.workers.dev
 - Painel: https://elas-optometristas.eficaz.workers.dev/admin
 - Supabase: projeto `elas-optometristas` (ref `ombgcfixoiakyvxbjdbx`, região São Paulo), organização “Elas Optometristas”.
-- Cloudflare: Worker `elas-optometristas`, KV de cache `elas-optometristas-cache`.
+- Cloudflare: Worker `elas-optometristas`, banco D1 de cache `elas-optometristas-cache` (tabela `isr_cache`; o KV antigo não é mais usado).
 
 ## Como a publicação funciona (Cloudflare Workers Builds)
 - O Worker está ligado ao GitHub. Build: `npm run build` (roda o OpenNext, que roda o `next build`). Deploy: `npx wrangler deploy` (usa `wrangler.jsonc`).

@@ -13,8 +13,12 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "elas-optometristas" }
   ],
-  "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "7419f00850594c9caf1640010c6b81f1" }
+  "d1_databases": [
+    {
+      "binding": "NEXT_INC_CACHE_D1",
+      "database_name": "elas-optometristas-cache",
+      "database_id": "04510511-a2b3-4897-9d1a-f93c74ef4333"
+    }
   ],
   "observability": { "enabled": true }
 }

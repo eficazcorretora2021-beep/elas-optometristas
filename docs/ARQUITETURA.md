@@ -2,7 +2,7 @@
 
 ```
 Navegador ──HTTPS──> Cloudflare Workers (Next.js via OpenNext: páginas + ações de servidor + proxy)
-                          │  cache das páginas públicas no KV (5 min)
+                          │  cache das páginas públicas no D1 (5 min)
                           │  chave publicável (RLS aplicado)
                           ▼
                      Supabase: PostgreSQL + Auth + Storage

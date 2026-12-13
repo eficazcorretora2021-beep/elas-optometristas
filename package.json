@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "opennextjs-cloudflare build && (test -z \"$CLOUDFLARE_API_TOKEN\" || opennextjs-cloudflare populateCache remote || echo \"Aviso: cache inicial nao preenchido; as paginas serao geradas na primeira visita.\")",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
     "start": "next start",
     "lint": "eslint",
     "test:db": "bash supabase/tests/run.sh",
