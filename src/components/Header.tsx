@@ -22,12 +22,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-cream-200/70 bg-cream-50/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" aria-label="Página inicial ELAS OPTOMETRISTAS" className="shrink-0">
           <span className="hidden sm:inline"><Logo /></span>
           <span className="sm:hidden"><Logo compact /></span>
         </Link>
-        <nav className="hidden lg:block" aria-label="Menu principal">
+        <nav className="hidden xl:block" aria-label="Menu principal">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => (
               <li key={n.href}>
@@ -42,10 +42,10 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/comunidade" className="btn-gold btn-sm hidden sm:inline-flex">Faça parte</Link>
+          <Link href="/comunidade" className="btn-gold btn-sm hidden sm:inline-flex xl:hidden">Faça parte</Link>
           <button
             type="button"
-            className="rounded-full border border-cream-200 p-2 text-navy-900 lg:hidden"
+            className="rounded-full border border-cream-200 p-2 text-navy-900 xl:hidden"
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -58,7 +58,7 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <nav id="menu-mobile" className="border-t border-cream-200 bg-cream-50 lg:hidden" aria-label="Menu principal">
+        <nav id="menu-mobile" className="border-t border-cream-200 bg-cream-50 xl:hidden" aria-label="Menu principal">
           <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-3">
             {NAV.map((n) => (
               <li key={n.href}>

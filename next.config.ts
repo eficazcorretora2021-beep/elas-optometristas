@@ -9,6 +9,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Tailwind CSS v4 via loader do Turbopack (sem isto as classes não são geradas).
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
   experimental: {
     serverActions: { bodySizeLimit: "5mb" },
   },
