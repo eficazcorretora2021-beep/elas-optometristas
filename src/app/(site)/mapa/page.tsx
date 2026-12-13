@@ -1,3 +1,4 @@
+import { isBuildPhase } from "@/lib/env";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -12,7 +13,7 @@ export default async function MapaPage() {
   if (isSupabaseConfigured) {
     const supabase = createPublicClient()!;
     const { data, error } = await supabase.rpc("public_member_map");
-    if (error) throw new Error(error.message); // mantém a última versão boa no cache
+    if (error && !isBuildPhase()) throw new Error(error.message); // mantém a última versão boa no cache
     rows = (data ?? []) as MapRow[];
   }
   return (

@@ -1,3 +1,4 @@
+import { isBuildPhase } from "@/lib/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -13,7 +14,7 @@ export default async function HistoriasPage() {
   if (isSupabaseConfigured) {
     const supabase = createPublicClient()!;
     const { data, error } = await supabase.from("public_testimonials").select("*").order("reviewed_at", { ascending: false }).limit(60);
-    if (error) throw new Error(error.message); // mantém a última versão boa no cache
+    if (error && !isBuildPhase()) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Testimonial[];
   }
   return (

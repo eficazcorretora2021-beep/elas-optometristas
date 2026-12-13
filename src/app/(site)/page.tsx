@@ -1,4 +1,5 @@
  
+import { isBuildPhase } from "@/lib/env";
 import Link from "next/link";
 import { SiteImg } from "@/components/SiteImage";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -26,7 +27,7 @@ async function loadHome() {
   // Se o banco falhar, não gravamos uma página vazia no cache: o erro faz o
   // site continuar mostrando a última versão boa.
   const failed = [highlights, news, opps, courses, suppliers, stories].find((r) => r.error);
-  if (failed) throw new Error("Falha ao ler o banco: " + failed.error!.message);
+  if (failed && !isBuildPhase()) throw new Error("Falha ao ler o banco: " + failed.error!.message);
   const byArea: Record<string, News | undefined> = {};
   for (const n of (highlights.data ?? []) as News[]) if (n.area && !byArea[n.area]) byArea[n.area] = n;
   return {

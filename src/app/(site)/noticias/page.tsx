@@ -1,3 +1,4 @@
+import { isBuildPhase } from "@/lib/env";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -22,7 +23,7 @@ export default async function NoticiasPage() {
       .eq("status", "publicado")
       .order("published_date", { ascending: false })
       .limit(120);
-    if (error) throw new Error(error.message); // mantém a última versão boa no cache
+    if (error && !isBuildPhase()) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as News[];
   }
   return (

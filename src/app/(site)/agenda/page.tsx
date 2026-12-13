@@ -1,3 +1,4 @@
+import { isBuildPhase } from "@/lib/env";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -14,7 +15,7 @@ export default async function AgendaPage() {
   if (isSupabaseConfigured) {
     const supabase = createPublicClient()!;
     const { data, error } = await supabase.from("events").select("*").eq("status", "publicado").gte("start_at", isoNowMinusHours(24)).order("start_at").limit(100);
-    if (error) throw new Error(error.message); // mantém a última versão boa no cache
+    if (error && !isBuildPhase()) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Ev[];
   }
   return (

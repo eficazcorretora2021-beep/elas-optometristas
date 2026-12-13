@@ -1,3 +1,4 @@
+import { isBuildPhase } from "@/lib/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -13,7 +14,7 @@ export default async function CursosPage() {
   let items: Course[] = [];
   if (isSupabaseConfigured) {
     const { data, error } = await createPublicClient()!.from("courses").select("*").eq("status", "publicado").order("start_date", { ascending: true, nullsFirst: false }).limit(200);
-    if (error) throw new Error(error.message); // mantém a última versão boa no cache
+    if (error && !isBuildPhase()) throw new Error(error.message); // mantém a última versão boa no cache
     items = (data ?? []) as Course[];
   }
   return (
