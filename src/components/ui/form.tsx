@@ -8,9 +8,16 @@ export type ActionState = { ok?: boolean; error?: string; message?: string; fiel
 export function AntiSpam() {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    // Grava como valor padrão: o React limpa o formulário depois de cada envio
-    // (form reset), e assim o horário de início continua preenchido.
-    if (ref.current) ref.current.defaultValue = String(new Date().getTime());
+    const input = ref.current;
+    const form = input?.form;
+    if (!input || !form) return;
+    // Horário em que o formulário apareceu. O React limpa o formulário depois de
+    // cada envio, então o valor é recolocado sempre que os dados são montados.
+    const startedAt = String(new Date().getTime());
+    input.value = startedAt;
+    const onFormData = (e: FormDataEvent) => e.formData.set("form_ts", startedAt);
+    form.addEventListener("formdata", onFormData);
+    return () => form.removeEventListener("formdata", onFormData);
   }, []);
   return (
     <>
