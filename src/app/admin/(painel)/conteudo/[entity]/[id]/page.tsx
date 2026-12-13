@@ -35,7 +35,7 @@ export default async function EntityEdit({ params }: { params: Promise<{ entity:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href={`/admin/conteudo/${entity}`} className="text-sm text-gold-700">← {def.label}</Link>
-          <h1 className="text-3xl font-semibold text-navy-900">{isNew ? `Nova ${def.singular}` : String(values[def.titleField] ?? "")}</h1>
+          <h1 className="text-3xl font-semibold text-navy-900">{isNew ? def.newLabel : String(values[def.titleField] ?? "")}</h1>
         </div>
         {pub && <a href={pub} target="_blank" className="btn-outline btn-sm">Ver no site</a>}
       </div>

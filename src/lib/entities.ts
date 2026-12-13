@@ -16,6 +16,8 @@ export type EntityDef = {
   table: string;
   label: string;
   singular: string;
+  /** Rótulo do botão de criar, com o gênero certo ("Nova notícia", "Novo curso"). */
+  newLabel: string;
   roles: Role[];
   titleField: string;
   listColumns: { name: string; label: string; options?: Record<string, string> }[];
@@ -34,6 +36,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: "news",
     label: "Notícias e destaques",
     singular: "notícia",
+    newLabel: "Nova notícia",
     roles: ["noticias", "moderadora"],
     titleField: "title",
     listColumns: [
@@ -71,6 +74,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: "opportunities",
     label: "Oportunidades",
     singular: "oportunidade",
+    newLabel: "Nova oportunidade",
     roles: ["oportunidades"],
     titleField: "title",
     listColumns: [
@@ -115,6 +119,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: "courses",
     label: "Cursos e capacitações",
     singular: "curso",
+    newLabel: "Novo curso",
     roles: ["noticias"],
     titleField: "name",
     listColumns: [
@@ -152,6 +157,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: "suppliers",
     label: "Fornecedores",
     singular: "fornecedor",
+    newLabel: "Novo fornecedor",
     roles: ["noticias"],
     titleField: "name",
     listColumns: [
@@ -186,6 +192,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     table: "events",
     label: "Agenda e congressos",
     singular: "evento",
+    newLabel: "Novo evento",
     roles: ["noticias"],
     titleField: "title",
     listColumns: [

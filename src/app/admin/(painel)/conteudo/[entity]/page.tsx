@@ -31,7 +31,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
           {entity === "oportunidades" && (
             <form action={runExpireOpportunities}><button className="btn-outline btn-sm">Atualizar vencidas</button></form>
           )}
-          {!(entity === "noticias" && !can(staff, "noticias")) && <Link href={`/admin/conteudo/${entity}/novo`} className="btn-gold">+ Nova {def.singular}</Link>}
+          {!(entity === "noticias" && !can(staff, "noticias")) && <Link href={`/admin/conteudo/${entity}/novo`} className="btn-gold">+ {def.newLabel}</Link>}
         </div>
       </div>
       {sp.ok && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Alterações salvas.</div>}
