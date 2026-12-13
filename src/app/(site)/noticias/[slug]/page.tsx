@@ -2,17 +2,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { Badge, Container } from "@/components/ui/misc";
 import { HIGHLIGHT_AREAS } from "@/lib/constants";
 import { formatDate, formatDateTime, safeUrl } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+export async function generateStaticParams() {
+  return [];
+}
 
 async function getNews(slug: string) {
   if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient()!;
   const { data } = await supabase.from("news").select("*").eq("slug", slug).eq("status", "publicado").maybeSingle();
   return data;
 }

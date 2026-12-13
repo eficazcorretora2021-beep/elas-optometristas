@@ -1,7 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/env";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export type Settings = {
   institucional: Record<string, string>;
@@ -18,8 +17,8 @@ const DEFAULTS: Settings = {
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {
-  if (!isSupabaseConfigured) return DEFAULTS;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
+  if (!supabase) return DEFAULTS;
   const { data } = await supabase.from("site_settings").select("key,value");
   const s: Settings = structuredClone(DEFAULTS);
   for (const row of data ?? []) (s as Record<string, unknown>)[row.key] = row.value;

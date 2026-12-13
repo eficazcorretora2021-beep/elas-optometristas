@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_URL, SUPABASE_PUBLIC_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/env";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ["", "/noticias", "/oportunidades", "/cursos", "/fornecedores", "/historias", "/comunidade", "/mapa", "/agenda", "/contato", "/sobre", "/privacidade", "/termos"];

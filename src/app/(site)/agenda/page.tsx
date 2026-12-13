@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { Container, EmptyState, NotConfigured, PageHero } from "@/components/ui/misc";
 import { formatDateTime, isoNowMinusHours, safeUrl } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Agenda de eventos e congressos", alternates: { canonical: "/agenda" } };
 
 type Ev = { id: string; title: string; description: string | null; start_at: string; end_at: string | null; location: string | null; city: string | null; state: string | null; url: string | null };
@@ -12,7 +12,7 @@ type Ev = { id: string; title: string; description: string | null; start_at: str
 export default async function AgendaPage() {
   let items: Ev[] = [];
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
+    const supabase = createPublicClient()!;
     const { data } = await supabase.from("events").select("*").eq("status", "publicado").gte("start_at", isoNowMinusHours(24)).order("start_at").limit(100);
     items = (data ?? []) as Ev[];
   }

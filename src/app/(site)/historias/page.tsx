@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { Container, EmptyState, NotConfigured, PageHero } from "@/components/ui/misc";
 import { TestimonialCard, type Testimonial } from "@/components/cards";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Elas fazem a diferença", description: "Histórias que fortalecem nossa profissão: depoimentos de mulheres optometristas de todo o Brasil.", alternates: { canonical: "/historias" } };
 
 export default async function HistoriasPage() {
   let items: Testimonial[] = [];
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
+    const supabase = createPublicClient()!;
     const { data } = await supabase.from("public_testimonials").select("*").order("reviewed_at", { ascending: false }).limit(60);
     items = (data ?? []) as Testimonial[];
   }

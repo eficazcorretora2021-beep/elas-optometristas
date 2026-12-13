@@ -1,8 +1,12 @@
 # Netlify detecta o Next.js automaticamente (adaptador OpenNext/Netlify).
 [build]
+  ignore = "exit 0"
   command = "npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+
+# O site foi transferido para a Cloudflare Workers (ver docs/MANUAL-MANUTENCAO.md).
+# "exit 0" faz a Netlify pular todo build novo, para não consumir créditos.

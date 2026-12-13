@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSettings } from "@/lib/data";
 import { HIGHLIGHT_AREAS, SLOGAN } from "@/lib/constants";
@@ -8,11 +8,11 @@ import { formatDate, instagramUrl, safeUrl } from "@/lib/format";
 import { Container, EmptyState, NotConfigured, SectionHeader } from "@/components/ui/misc";
 import { CourseCard, NewsCard, OpportunityCard, SupplierCard, TestimonialCard, type Course, type News, type Opportunity, type Supplier, type Testimonial } from "@/components/cards";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 async function loadHome() {
   if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient()!;
   const newsCols = "id,slug,title,summary,image_url,image_alt,category,source_name,source_url,published_date,cta_label,cta_url,area,updated_at";
   const [highlights, news, opps, courses, suppliers, stories] = await Promise.all([
     supabase.from("news").select(newsCols).eq("status", "publicado").not("area", "is", null).order("published_date", { ascending: false }).order("updated_at", { ascending: false }),

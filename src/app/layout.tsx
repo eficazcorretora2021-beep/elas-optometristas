@@ -8,6 +8,9 @@ import { getSettings } from "@/lib/data";
 const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
+// Configurações do site (rodapé, SEO) são relidas do banco a cada 5 minutos.
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   const description =

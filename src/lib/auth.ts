@@ -24,6 +24,7 @@ export function can(staff: Staff | null, ...roles: Role[]) {
 
 /** Exige sessão válida (com MFA, quando cadastrado) e um dos papéis. */
 export async function requireStaff(...roles: Role[]): Promise<Staff> {
+  if (!isSupabaseConfigured) redirect("/admin/login");
   const supabase = await createClient();
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const staff = await getStaff();

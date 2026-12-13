@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { Container } from "@/components/ui/misc";
 import { OpportunityCard, type Opportunity } from "@/components/cards";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+export async function generateStaticParams() {
+  return [];
+}
 
 async function get(id: string) {
   if (!isSupabaseConfigured || !/^[0-9a-f-]{36}$/.test(id)) return null;
-  const supabase = await createClient();
+  const supabase = createPublicClient()!;
   const { data } = await supabase.from("public_opportunities").select("*").eq("id", id).maybeSingle();
   return data as Opportunity | null;
 }

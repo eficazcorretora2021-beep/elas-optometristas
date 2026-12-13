@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { BrazilTileMap, type MapRow } from "@/components/BrazilTileMap";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Mapa nacional", description: "Distribuição das integrantes da rede pelo Brasil.", alternates: { canonical: "/mapa" } };
 
 export default async function MapaPage() {
   let rows: MapRow[] = [];
   if (isSupabaseConfigured) {
-    const supabase = await createClient();
+    const supabase = createPublicClient()!;
     const { data } = await supabase.rpc("public_member_map");
     rows = (data ?? []) as MapRow[];
   }

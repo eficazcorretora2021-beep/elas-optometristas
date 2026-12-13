@@ -1,9 +1,13 @@
 "use client";
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { submitContact } from "@/app/actions/public";
 import { AntiSpam, Field, FormAlert, Select, SubmitButton, TextArea } from "@/components/ui/form";
 
-export function ContactForm({ defaultKind = "contato", defaultSubject }: { defaultKind?: "contato" | "sugestao"; defaultSubject?: string }) {
+export function ContactForm() {
+  const sp = useSearchParams();
+  const defaultKind = sp.get("tipo") === "sugestao" ? "sugestao" : "contato";
+  const defaultSubject = sp.get("assunto")?.slice(0, 160) ?? undefined;
   const [state, action] = useActionState(submitContact, null);
   const f = state?.fields ?? {};
   if (state?.ok) return <div className="card p-8 text-center font-display text-xl text-navy-900">{state.message}</div>;
