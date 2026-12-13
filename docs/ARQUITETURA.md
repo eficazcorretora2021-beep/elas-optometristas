@@ -1,14 +1,15 @@
 # Arquitetura
 
 ```
-Navegador ──HTTPS──> Netlify (Next.js: páginas + ações de servidor + proxy)
+Navegador ──HTTPS──> Cloudflare Workers (Next.js via OpenNext: páginas + ações de servidor + proxy)
+                          │  cache das páginas públicas no KV (5 min)
                           │  chave publicável (RLS aplicado)
                           ▼
                      Supabase: PostgreSQL + Auth + Storage
 ```
 
 - A chave **publicável** fica no navegador e no servidor; ela só consegue o que as regras RLS permitem.
-- A chave **secreta** (opcional) fica apenas na Netlify e é usada só para convidar pessoas para o painel.
+- A chave **secreta** (opcional) fica apenas como Secret no Worker da Cloudflare e é usada só para convidar pessoas para o painel.
 - Nenhum dado é guardado apenas em `localStorage`.
 
 ## Pastas

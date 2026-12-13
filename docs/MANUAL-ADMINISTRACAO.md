@@ -60,7 +60,7 @@ Informações institucionais, e-mails, Instagram e redes sociais, áreas com ati
 Solicitações chegam em **Solicitações LGPD**. Prazo recomendado: até 15 dias. Confirme a identidade antes de atender. Para excluir um cadastro, abra-o em **Cadastros** e use **Excluir cadastro e foto**.
 
 ## 12. Resposta a incidentes (resumo)
-1. **Conter**: troque senhas, desative contas suspeitas em Equipe, e se necessário gere novas chaves no Supabase (Settings → API Keys) e atualize na Netlify.
+1. **Conter**: troque senhas, desative contas suspeitas em Equipe, e se necessário gere novas chaves no Supabase (Settings → API Keys) e atualize na Cloudflare (Worker → Settings → Variables and Secrets) e no `.env.production`.
 2. **Avaliar**: consulte o Histórico de ações e os logs do Supabase.
 3. **Comunicar**: se houver risco relevante às titulares, comunique as pessoas afetadas e a ANPD.
 4. **Registrar**: documente data, causa, dados afetados e medidas tomadas.

@@ -8,7 +8,7 @@ import { formatDate, instagramUrl, safeUrl } from "@/lib/format";
 import { Container, EmptyState, NotConfigured, SectionHeader } from "@/components/ui/misc";
 import { CourseCard, NewsCard, OpportunityCard, SupplierCard, TestimonialCard, type Course, type News, type Opportunity, type Supplier, type Testimonial } from "@/components/cards";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 async function loadHome() {
   if (!isSupabaseConfigured) return null;

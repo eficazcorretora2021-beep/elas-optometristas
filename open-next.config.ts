@@ -1,5 +1,5 @@
 // Configuração do adaptador OpenNext para Cloudflare Workers.
-// Páginas públicas são geradas e guardadas no KV por até 60 s (ISR), para gastar
+// Páginas públicas são geradas e guardadas no KV por até 5 min (ISR), para gastar
 // pouca CPU por visita (o plano gratuito permite 10 ms de CPU por requisição).
 //
 // Na Cloudflare (Workers Builds) os comandos padrão funcionam sem ajuste:

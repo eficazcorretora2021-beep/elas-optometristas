@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { Container } from "@/components/ui/misc";
 import { TestimonialCard, type Testimonial } from "@/components/cards";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export async function generateStaticParams() {
   return [];
 }

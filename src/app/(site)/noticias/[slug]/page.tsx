@@ -8,7 +8,7 @@ import { Badge, Container } from "@/components/ui/misc";
 import { HIGHLIGHT_AREAS } from "@/lib/constants";
 import { formatDate, formatDateTime, safeUrl } from "@/lib/format";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export async function generateStaticParams() {
   return [];
 }

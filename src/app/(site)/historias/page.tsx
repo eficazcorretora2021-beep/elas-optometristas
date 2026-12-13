@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { Container, EmptyState, NotConfigured, PageHero } from "@/components/ui/misc";
 import { TestimonialCard, type Testimonial } from "@/components/cards";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Elas fazem a diferença", description: "Histórias que fortalecem nossa profissão: depoimentos de mulheres optometristas de todo o Brasil.", alternates: { canonical: "/historias" } };
 
 export default async function HistoriasPage() {

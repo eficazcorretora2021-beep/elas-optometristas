@@ -12,7 +12,9 @@ Plataforma da Rede Nacional de Mulheres Optometristas.
 
 ## Tecnologia
 
-Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Netlify.
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Cloudflare Workers (OpenNext).
+
+Site: https://elas-optometristas.eficaz.workers.dev
 
 ## Rodar localmente
 

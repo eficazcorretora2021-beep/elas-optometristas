@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { Container, EmptyState, NotConfigured, PageHero } from "@/components/ui/misc";
 import { formatDateTime, isoNowMinusHours, safeUrl } from "@/lib/format";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Agenda de eventos e congressos", alternates: { canonical: "/agenda" } };
 
 type Ev = { id: string; title: string; description: string | null; start_at: string; end_at: string | null; location: string | null; city: string | null; state: string | null; url: string | null };

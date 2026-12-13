@@ -6,7 +6,7 @@ import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { type Supplier } from "@/components/cards";
 import { SupplierGrid } from "@/components/PublicLists";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Fornecedores e equipamentos", description: "Diretório de fornecedores de equipamentos optométricos, instrumentos, lentes, acessórios e manutenção.", alternates: { canonical: "/fornecedores" } };
 
 export default async function FornecedoresPage() {

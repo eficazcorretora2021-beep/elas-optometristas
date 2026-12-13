@@ -6,7 +6,7 @@ import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { type Course } from "@/components/cards";
 import { CourseGrid } from "@/components/PublicLists";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Cursos e capacitações", description: "Cursos, congressos, workshops e palestras para profissionais da Optometria.", alternates: { canonical: "/cursos" } };
 
 export default async function CursosPage() {

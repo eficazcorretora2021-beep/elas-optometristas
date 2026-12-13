@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { BrazilTileMap, type MapRow } from "@/components/BrazilTileMap";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Mapa nacional", description: "Distribuição das integrantes da rede pelo Brasil.", alternates: { canonical: "/mapa" } };
 
 export default async function MapaPage() {

@@ -6,7 +6,7 @@ import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { type News } from "@/components/cards";
 import { NewsGrid } from "@/components/PublicLists";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Notícias e debates nacionais",
   description: "Notícias verificadas e debates sobre a Optometria no Brasil, com fonte identificada.",

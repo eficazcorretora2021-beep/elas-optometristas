@@ -6,7 +6,7 @@ import { Container, NotConfigured, PageHero } from "@/components/ui/misc";
 import { type Opportunity } from "@/components/cards";
 import { OpportunityBoard } from "@/components/PublicLists";
 
-export const revalidate = 60;
+export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Mural Nacional de Oportunidades",
   description: "Diárias, vagas fixas, plantões, substituições e campanhas de saúde visual para profissionais da Optometria em todo o Brasil.",
