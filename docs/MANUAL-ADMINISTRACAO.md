@@ -15,7 +15,7 @@ Endereço do painel: **`/admin`** (ex.: `https://SEU-SITE/admin`).
 | Responsável por oportunidades | Mural de vagas |
 | Responsável por notícias | Notícias e destaques, cursos, fornecedores, agenda |
 
-Para dar acesso a alguém: **Equipe do painel → Convidar** (envia e-mail). A pessoa define a senha pelo link. Para retirar acesso, mude a função para “Sem acesso” ou desmarque “Ativa”.
+Para dar acesso a alguém: crie a pessoa no Supabase (Authentication → Users → Add user, marque Auto Confirm) e escolha a função dela em **Equipe do painel**. O botão de convite por e-mail só funciona depois de cadastrar a chave secreta na Cloudflare. Para retirar acesso, mude a função para “Sem acesso” ou desmarque “Ativa”.
 
 ## 3. Cadastros para o WhatsApp
 1. **Cadastros** mostra as solicitações. Clique no nome.

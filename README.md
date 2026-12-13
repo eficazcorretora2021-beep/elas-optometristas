@@ -32,6 +32,7 @@ Os testes de segurança: `npm run test:db` (precisa de um PostgreSQL local; veja
 ## Documentação
 
 - [Arquitetura e banco de dados](docs/ARQUITETURA.md)
+- [Manual de uso do site (passo a passo, com imagens)](docs/MANUAL-DE-USO-DO-SITE.md)
 - [Manual de administração](docs/MANUAL-ADMINISTRACAO.md)
 - [Manual de manutenção, hospedagem e migração](docs/MANUAL-MANUTENCAO.md)
 - [Relatório de testes](docs/RELATORIO-TESTES.md)
