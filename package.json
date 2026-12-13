@@ -4,13 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build && (test -z \"$CLOUDFLARE_API_TOKEN\" || opennextjs-cloudflare populateCache remote || echo \"Aviso: cache inicial nao preenchido; as paginas serao geradas na primeira visita.\")",
     "start": "next start",
     "lint": "eslint",
     "test:db": "bash supabase/tests/run.sh",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "build:next": "next build",
+    "deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
