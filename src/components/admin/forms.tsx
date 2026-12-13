@@ -1,5 +1,12 @@
 "use client";
 import { useActionState } from "react";
+import { shrinkInputFile } from "@/lib/client/shrink-image";
+
+function alertBadFile(input: HTMLInputElement) {
+  input.setCustomValidity("Não foi possível ler esta imagem. Tente outra.");
+  input.reportValidity();
+  input.addEventListener("change", () => input.setCustomValidity(""), { once: true });
+}
 import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings } from "@/app/admin/actions";
 import { FormAlert, SubmitButton } from "@/components/ui/form";
 import { ROLES } from "@/lib/constants";
@@ -10,13 +17,26 @@ export function UploadImageForm() {
     <form action={action} className="card space-y-3 p-5">
       <h2 className="text-lg font-semibold text-navy-900">Enviar imagem</h2>
       <div className="flex flex-wrap gap-2">
-        <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="text-sm" />
+        <input
+          type="file"
+          name="file"
+          accept="image/jpeg,image/png,image/webp"
+          required
+          className="text-sm"
+          onChange={(e) => {
+            const input = e.target;
+            shrinkInputFile(input).catch(() => {
+              input.value = "";
+              alertBadFile(input);
+            });
+          }}
+        />
         <select name="folder" className="field-input w-44">
           {["geral", "noticias", "cursos", "fornecedores", "eventos"].map((f) => <option key={f}>{f}</option>)}
         </select>
         <SubmitButton className="btn-navy btn-sm">Enviar</SubmitButton>
       </div>
-      <p className="field-hint">JPG, PNG ou WEBP, até 5 MB. Use apenas imagens próprias ou com autorização de uso.</p>
+      <p className="field-hint">JPG, PNG ou WEBP. A imagem é reduzida antes do envio. Use apenas imagens próprias ou com autorização de uso.</p>
       <FormAlert state={state} />
       {state?.data?.url && <input readOnly value={state.data.url} className="field-input font-mono text-xs" onFocus={(e) => e.target.select()} />}
     </form>

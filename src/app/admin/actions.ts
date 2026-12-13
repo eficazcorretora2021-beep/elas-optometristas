@@ -1,5 +1,6 @@
 "use server";
 
+import { imageKind } from "@/lib/image-kind";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -22,16 +23,12 @@ const s = (fd: FormData, k: string) => {
 // ---------------------------------------------------------------------------
 async function uploadPublicImage(file: File, folder: string): Promise<{ url?: string; error?: string }> {
   if (file.size > 5 * 1024 * 1024) return { error: "Imagem acima de 5 MB." };
-  const buf = Buffer.from(await file.arrayBuffer());
-  let ext = "";
-  let type = "";
-  if (buf[0] === 0xff && buf[1] === 0xd8) [ext, type] = ["jpg", "image/jpeg"];
-  else if (buf[0] === 0x89 && buf[1] === 0x50) [ext, type] = ["png", "image/png"];
-  else if (buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP") [ext, type] = ["webp", "image/webp"];
-  else return { error: "Use imagens JPG, PNG ou WEBP." };
+  const kind = await imageKind(file);
+  if (!kind) return { error: "Use imagens JPG, PNG ou WEBP." };
+  const { ext, type } = kind;
   const supabase = await createClient();
   const path = `${folder}/${randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("public-images").upload(path, buf, { contentType: type });
+  const { error } = await supabase.storage.from("public-images").upload(path, file, { contentType: type });
   if (error) return { error: "Falha ao enviar a imagem: " + error.message };
   return { url: supabase.storage.from("public-images").getPublicUrl(path).data.publicUrl };
 }

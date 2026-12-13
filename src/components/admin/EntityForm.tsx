@@ -1,4 +1,5 @@
 "use client";
+import { shrinkInputFile } from "@/lib/client/shrink-image";
 /* eslint-disable @next/next/no-img-element */
 import { useActionState, useState } from "react";
 import type { EntityDef, FieldDef } from "@/lib/entities";
@@ -26,6 +27,7 @@ function toInput(f: FieldDef, v: unknown): string {
 function ImageField({ f, value }: { f: FieldDef; value: string }) {
   const [url, setUrl] = useState(value);
   const [preview, setPreview] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
@@ -33,8 +35,19 @@ function ImageField({ f, value }: { f: FieldDef; value: string }) {
           {(preview || url) && <img src={preview || url} alt="" className="h-full w-full object-cover" />}
         </div>
         <div className="space-y-1">
-          <input type="file" name={`${f.name}__file`} accept="image/jpeg,image/png,image/webp" className="text-xs" onChange={(e) => { const file = e.target.files?.[0]; setPreview(file ? URL.createObjectURL(file) : null); }} />
-          <p className="field-hint">Envie um arquivo (até 5 MB) ou cole um link abaixo.</p>
+          <input type="file" name={`${f.name}__file`} accept="image/jpeg,image/png,image/webp" className="text-xs" onChange={async (e) => {
+            const input = e.target;
+            setNote(null);
+            try {
+              const file = await shrinkInputFile(input);
+              setPreview(file ? URL.createObjectURL(file) : null);
+            } catch {
+              input.value = "";
+              setPreview(null);
+              setNote("Não foi possível ler esta imagem. Tente outra.");
+            }
+          }} />
+          <p className="field-hint">{note ?? "Envie um arquivo (é reduzido antes do envio) ou cole um link abaixo."}</p>
         </div>
       </div>
       <input name={f.name} value={url} onChange={(e) => setUrl(e.target.value)} className="field-input" placeholder="https://... ou /imagens/temas/..." />

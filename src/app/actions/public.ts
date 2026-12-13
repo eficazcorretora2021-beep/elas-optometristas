@@ -1,5 +1,6 @@
 "use server";
 
+import { imageKind } from "@/lib/image-kind";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -37,14 +38,9 @@ function fieldErrors(err: z.ZodError) {
 async function readImage(file: FormDataEntryValue | null) {
   if (!file || typeof file === "string" || file.size === 0) return { none: true as const };
   if (file.size > 5 * 1024 * 1024) return { error: "A foto deve ter no máximo 5 MB." };
-  const buf = Buffer.from(await file.arrayBuffer());
-  let ext: string | null = null;
-  let type = "";
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) [ext, type] = ["jpg", "image/jpeg"];
-  else if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) [ext, type] = ["png", "image/png"];
-  else if (buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP") [ext, type] = ["webp", "image/webp"];
-  if (!ext) return { error: "Formato de foto não aceito. Use JPG, PNG ou WEBP." };
-  return { buf, ext, type };
+  const kind = await imageKind(file);
+  if (!kind) return { error: "Formato de foto não aceito. Use JPG, PNG ou WEBP." };
+  return { file, ...kind };
 }
 
 async function uploadSubmission(folder: "membros" | "depoimentos", file: FormDataEntryValue | null) {
@@ -53,7 +49,7 @@ async function uploadSubmission(folder: "membros" | "depoimentos", file: FormDat
   if ("error" in img) return { error: img.error };
   const supabase = await createClient();
   const path = `${folder}/${randomUUID()}.${img.ext}`;
-  const { error } = await supabase.storage.from("submissions").upload(path, img.buf, { contentType: img.type, upsert: false });
+  const { error } = await supabase.storage.from("submissions").upload(path, img.file, { contentType: img.type, upsert: false });
   if (error) return { error: "Não foi possível enviar a foto. Tente outra imagem ou envie sem foto." };
   return { path };
 }
