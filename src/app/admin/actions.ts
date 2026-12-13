@@ -1,6 +1,7 @@
 "use server";
 
 import { imageKind } from "@/lib/image-kind";
+import { BUILTIN_PATHS } from "@/lib/site-images";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -362,4 +363,45 @@ export async function runExpireOpportunities() {
   const supabase = await createClient();
   await supabase.from("opportunities").update({ status: "expirada" }).in("status", ["publicada", "aguardando"]).lt("expires_on", new Date().toISOString().slice(0, 10));
   revalidatePath("/admin/conteudo/oportunidades");
+}
+
+// ---------------------------------------------------------------------------
+// Ilustrações padrão do site: trocar e voltar ao original
+// ---------------------------------------------------------------------------
+async function saveImageOverride(path: string, url: string | null) {
+  const staff = await requireStaff("admin_geral");
+  const supabase = await createClient();
+  const { data } = await supabase.from("site_settings").select("value").eq("key", "imagens").maybeSingle();
+  const current = { ...((data?.value as Record<string, string> | null) ?? {}) };
+  const previous = current[path];
+  if (url) current[path] = url;
+  else delete current[path];
+  const { error } = await supabase.from("site_settings").upsert({ key: "imagens", value: current, updated_by: staff.id });
+  if (error) return { error: error.message };
+  // Apaga do armazenamento a imagem que foi substituída (só as enviadas para esta função).
+  const marker = "/storage/v1/object/public/public-images/";
+  if (previous && previous !== url && previous.includes(marker + "site/")) {
+    await supabase.storage.from("public-images").remove([previous.split(marker)[1]]);
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function replaceBuiltinImage(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  await requireStaff("admin_geral");
+  const path = s(fd, "path");
+  if (!BUILTIN_PATHS.has(path)) return { error: "Imagem inválida." };
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Escolha uma imagem." };
+  const up = await uploadPublicImage(file, "site");
+  if (up.error) return { error: up.error };
+  const r = await saveImageOverride(path, up.url!);
+  if (r.error) return { error: r.error };
+  return { ok: true, message: "Imagem trocada. O site mostra a nova imagem em até 5 minutos." };
+}
+
+export async function resetBuiltinImage(fd: FormData) {
+  const path = s(fd, "path");
+  if (!BUILTIN_PATHS.has(path)) return;
+  await saveImageOverride(path, null);
 }

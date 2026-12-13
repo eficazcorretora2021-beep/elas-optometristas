@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteImg } from "@/components/SiteImage";
 import { Badge } from "@/components/ui/misc";
 import { COURSE_KINDS, JOB_TYPES, MODALITIES, ORIGINS, SERVICE_TYPES, SUPPLIER_CATEGORIES } from "@/lib/constants";
 import { formatDate, formatPhone, instagramUrl, safeUrl, waLink } from "@/lib/format";
@@ -16,7 +17,7 @@ export function NewsCard({ n, compact = false }: { n: News; compact?: boolean })
     <article className="card group flex h-full flex-col overflow-hidden">
       {!compact && (
         <Link href={`/noticias/${n.slug}`} className="block aspect-[16/9] overflow-hidden bg-navy-900">
-          <img src={n.image_url || "/imagens/temas/noticias.svg"} alt={n.image_alt ?? ""} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" />
+          <SiteImg src={n.image_url || "/imagens/temas/noticias.svg"} alt={n.image_alt ?? ""} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" />
         </Link>
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
@@ -96,7 +97,7 @@ export function CourseCard({ c }: { c: Course }) {
   return (
     <article className="card flex h-full flex-col overflow-hidden">
       <div className="aspect-[16/9] bg-navy-900">
-        <img src={c.image_url || "/imagens/temas/cursos.svg"} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <SiteImg src={c.image_url || "/imagens/temas/cursos.svg"} alt="" className="h-full w-full object-cover" loading="lazy" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex flex-wrap gap-2">
@@ -133,7 +134,7 @@ export function SupplierCard({ s }: { s: Supplier }) {
     <article className={`card flex h-full flex-col gap-3 p-5 ${s.sponsored ? "ring-1 ring-gold-400" : ""}`}>
       <div className="flex items-center gap-3">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cream-100">
-          <img src={s.logo_url || "/imagens/temas/fornecedores.svg"} alt={`Logomarca ${s.name}`} className="h-full w-full object-contain" loading="lazy" />
+          <SiteImg src={s.logo_url || "/imagens/temas/fornecedores.svg"} alt={`Logomarca ${s.name}`} className="h-full w-full object-contain" loading="lazy" />
         </div>
         <div>
           <h3 className="text-lg font-semibold leading-tight text-navy-900">{s.name}</h3>

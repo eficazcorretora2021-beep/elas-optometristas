@@ -1,5 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
+ 
 import type { Metadata } from "next";
+import { SiteImg } from "@/components/SiteImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -56,7 +57,7 @@ export default async function NewsPage({ params }: { params: Promise<{ slug: str
       <Container className="max-w-3xl">
         {n.image_url && (
           <figure className="-mt-2 mb-8 overflow-hidden rounded-2xl">
-            <img src={n.image_url} alt={n.image_alt ?? ""} className="max-h-[420px] w-full object-cover" />
+            <SiteImg src={n.image_url} alt={n.image_alt ?? ""} className="max-h-[420px] w-full object-cover" />
             {n.image_credit && <figcaption className="mt-1 text-xs text-slate-500">Imagem: {n.image_credit}</figcaption>}
           </figure>
         )}

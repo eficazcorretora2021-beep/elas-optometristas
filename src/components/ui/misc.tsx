@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteImg } from "@/components/SiteImage";
 import type { ReactNode } from "react";
 
 export function SectionHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
@@ -24,10 +25,7 @@ export function PageHero({ eyebrow, title, description, image, children }: { eye
           {description && <p className="mt-4 text-base text-cream-200/90 sm:text-lg">{description}</p>}
           {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}
         </div>
-        {image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="" className="hidden h-44 w-44 rounded-3xl md:block lg:h-52 lg:w-52" />
-        )}
+        {image && <SiteImg src={image} alt="" className="hidden h-44 w-44 rounded-3xl object-cover md:block lg:h-52 lg:w-52" />}
       </div>
     </section>
   );

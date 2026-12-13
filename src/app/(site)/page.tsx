@@ -1,5 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
+ 
 import Link from "next/link";
+import { SiteImg } from "@/components/SiteImage";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSettings } from "@/lib/data";
@@ -69,7 +70,7 @@ export default async function Home() {
               <Link href="/oportunidades" className="btn-outline-light px-6 py-3 text-base">Ver oportunidades</Link>
             </div>
           </div>
-          <img src="/imagens/hero.svg" alt="Ilustração de um olhar cercado por uma rede de pontos conectados" className="mx-auto w-full max-w-md lg:max-w-none" />
+          <SiteImg src="/imagens/hero.svg" alt="Ilustração de um olhar cercado por uma rede de pontos conectados" className="mx-auto w-full max-w-md lg:max-w-none" />
         </Container>
       </section>
 
@@ -85,7 +86,7 @@ export default async function Home() {
               return (
                 <article key={key} className="card flex flex-col overflow-hidden">
                   <div className="relative aspect-[16/9] bg-navy-900">
-                    <img src={n?.image_url || AREA_IMAGES[key]} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
+                    <SiteImg src={n?.image_url || AREA_IMAGES[key]} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
                     <span className="absolute left-4 top-4 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-widest text-navy-950">
                       {area.title}
                     </span>
@@ -132,7 +133,7 @@ export default async function Home() {
       {/* APRESENTAÇÃO */}
       <section className="py-16">
         <Container className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-center">
-          <img src="/imagens/temas/comunidade.svg" alt="Ilustração de mulheres conectadas em rede" className="mx-auto w-full max-w-sm rounded-3xl" />
+          <SiteImg src="/imagens/temas/comunidade.svg" alt="Ilustração de mulheres conectadas em rede" className="mx-auto w-full max-w-sm rounded-3xl" />
           <div>
             <p className="eyebrow">Quem somos</p>
             <h2 className="mt-2 text-3xl font-semibold text-navy-900 sm:text-4xl">Juntas, enxergamos mais longe.</h2>
@@ -227,7 +228,7 @@ export default async function Home() {
       <section className="py-16">
         <Container className="grid gap-6 md:grid-cols-2">
           <div className="card flex items-center gap-6 p-6 sm:p-8">
-            <img src="/imagens/temas/instagram.svg" alt="" className="h-24 w-24 rounded-2xl" />
+            <SiteImg src="/imagens/temas/instagram.svg" alt="" className="h-24 w-24 rounded-2xl" />
             <div>
               <p className="eyebrow">Instagram</p>
               <h2 className="mt-1 text-2xl font-semibold text-navy-900">Acompanhe a rede</h2>
@@ -241,7 +242,7 @@ export default async function Home() {
             </div>
           </div>
           <div className="card flex items-center gap-6 p-6 sm:p-8">
-            <img src="/imagens/temas/contato.svg" alt="" className="h-24 w-24 rounded-2xl" />
+            <SiteImg src="/imagens/temas/contato.svg" alt="" className="h-24 w-24 rounded-2xl" />
             <div>
               <p className="eyebrow">Contato</p>
               <h2 className="mt-1 text-2xl font-semibold text-navy-900">Fale com a equipe</h2>

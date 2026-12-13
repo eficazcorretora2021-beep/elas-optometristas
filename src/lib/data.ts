@@ -7,6 +7,8 @@ export type Settings = {
   redes_sociais: Record<string, string>;
   recursos: Record<string, boolean>;
   seo: Record<string, string>;
+  /** caminho da ilustração padrão -> link da imagem enviada no painel */
+  imagens: Record<string, string>;
 };
 
 const DEFAULTS: Settings = {
@@ -14,6 +16,7 @@ const DEFAULTS: Settings = {
   redes_sociais: {},
   recursos: { agenda_eventos: true, sugestoes: true, congressos: true, newsletter: true, mapa: true },
   seo: {},
+  imagens: {},
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {

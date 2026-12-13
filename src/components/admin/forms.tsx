@@ -7,7 +7,7 @@ function alertBadFile(input: HTMLInputElement) {
   input.reportValidity();
   input.addEventListener("change", () => input.setCustomValidity(""), { once: true });
 }
-import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings } from "@/app/admin/actions";
+import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings, replaceBuiltinImage, resetBuiltinImage } from "@/app/admin/actions";
 import { FormAlert, SubmitButton } from "@/components/ui/form";
 import { ROLES } from "@/lib/constants";
 
@@ -121,5 +121,49 @@ export function FeaturesForm({ features, values }: { features: Record<string, { 
       <FormAlert state={state} />
       <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
     </form>
+  );
+}
+
+/** Cartão de uma ilustração padrão do site, com troca e volta ao original. */
+export function BuiltinImageCard({ path, label, current, overridden, canEdit }: { path: string; label: string; current: string; overridden: boolean; canEdit: boolean }) {
+  const [state, action] = useActionState(replaceBuiltinImage, null);
+  return (
+    <figure className="card flex flex-col overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={current} alt="" className="aspect-video w-full bg-navy-900 object-contain" />
+      <figcaption className="flex flex-1 flex-col gap-2 p-3">
+        <p className="text-sm font-semibold text-navy-900">{label}</p>
+        <p className="text-xs text-slate-500">{overridden ? "Usando a sua imagem" : "Ilustração original"}</p>
+        {canEdit && (
+          <>
+            <form action={action} className="space-y-2">
+              <input type="hidden" name="path" value={path} />
+              <input
+                type="file"
+                name="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                className="w-full text-xs"
+                onChange={(e) => {
+                  const input = e.target;
+                  shrinkInputFile(input).catch(() => {
+                    input.value = "";
+                    alertBadFile(input);
+                  });
+                }}
+              />
+              <SubmitButton className="btn-navy btn-sm w-full">Substituir</SubmitButton>
+              <FormAlert state={state} />
+            </form>
+            {overridden && (
+              <form action={resetBuiltinImage}>
+                <input type="hidden" name="path" value={path} />
+                <button className="btn-ghost btn-sm w-full">Voltar ao original</button>
+              </form>
+            )}
+          </>
+        )}
+      </figcaption>
+    </figure>
   );
 }
