@@ -174,7 +174,7 @@ export const ENTITIES: Record<string, EntityDef> = {
       { name: "name", label: "Nome", type: "text", required: true, wide: true },
       { name: "category", label: "Categoria", type: "select", options: SUPPLIER_CATEGORIES, required: true },
       { name: "sponsored", label: "Conteúdo patrocinado", type: "checkbox" },
-      { name: "logo_url", label: "Logomarca", type: "image" },
+      { name: "logo_url", label: "Logomarca ou encarte (aparece grande no topo do card)", type: "image" },
       { name: "description", label: "Descrição", type: "textarea", wide: true },
       { name: "products", label: "Produtos e serviços", type: "textarea", wide: true },
       { name: "city", label: "Cidade", type: "text" },

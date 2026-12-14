@@ -131,11 +131,21 @@ export function SupplierCard({ s }: { s: Supplier }) {
   const site = safeUrl(s.website);
   const quote = safeUrl(s.quote_url);
   return (
-    <article className={`card flex h-full flex-col gap-3 p-5 ${s.sponsored ? "ring-1 ring-gold-400" : ""}`}>
+    <article className={`card flex h-full flex-col overflow-hidden ${s.sponsored ? "ring-1 ring-gold-400" : ""}`}>
+      {s.logo_url && (
+        // Logomarca ou encarte em destaque; ao tocar, abre a imagem inteira em outra aba.
+        <a href={s.logo_url} target="_blank" rel="noopener noreferrer" className="group relative block bg-cream-100" title="Ver imagem ampliada">
+          <img src={s.logo_url} alt={`Imagem de ${s.name}`} className="mx-auto max-h-[28rem] w-full object-contain transition group-hover:opacity-90" loading="lazy" />
+          <span className="absolute bottom-2 right-2 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-medium text-cream-50">Toque para ampliar</span>
+        </a>
+      )}
+      <div className="flex flex-1 flex-col gap-3 p-5">
       <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cream-100">
-          <SiteImg src={s.logo_url || "/imagens/temas/fornecedores.svg"} alt={`Logomarca ${s.name}`} className="h-full w-full object-contain" loading="lazy" />
-        </div>
+        {!s.logo_url && (
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cream-100">
+            <SiteImg src="/imagens/temas/fornecedores.svg" alt="" className="h-full w-full object-contain" loading="lazy" />
+          </div>
+        )}
         <div>
           <h3 className="text-lg font-semibold leading-tight text-navy-900">{s.name}</h3>
           <p className="text-xs text-slate-500">{SUPPLIER_CATEGORIES[s.category]}{s.city ? ` · ${s.city}${s.state ? " – " + s.state : ""}` : ""}</p>
@@ -146,7 +156,11 @@ export function SupplierCard({ s }: { s: Supplier }) {
       {s.products && <p className="text-xs text-slate-500"><span className="font-semibold">Produtos e serviços:</span> {s.products}</p>}
       {s.images?.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
-          {s.images.slice(0, 3).map((src) => <img key={src} src={src} alt="" className="aspect-square rounded-lg object-cover" loading="lazy" />)}
+          {s.images.slice(0, 3).map((src) => (
+            <a key={src} href={src} target="_blank" rel="noopener noreferrer" title="Ver imagem ampliada">
+              <img src={src} alt="" className="aspect-square w-full rounded-lg object-cover" loading="lazy" />
+            </a>
+          ))}
         </div>
       )}
       <div className="mt-auto flex flex-wrap gap-2 pt-2">
@@ -155,6 +169,7 @@ export function SupplierCard({ s }: { s: Supplier }) {
         {site && <a href={site} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">Site</a>}
         {s.instagram && <a href={instagramUrl(s.instagram)!} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">Instagram</a>}
         {s.phone && <a href={`tel:+${s.phone}`} className="btn-ghost btn-sm">{formatPhone(s.phone)}</a>}
+      </div>
       </div>
     </article>
   );
