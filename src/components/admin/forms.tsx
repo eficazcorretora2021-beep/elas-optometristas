@@ -1,14 +1,16 @@
 "use client";
-import { useActionState } from "react";
-import { shrinkInputFile } from "@/lib/client/shrink-image";
+import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient as createBrowserSupabase } from "@/lib/supabase/client";
+import { shrinkImage, shrinkInputFile } from "@/lib/client/shrink-image";
 
 function alertBadFile(input: HTMLInputElement) {
   input.setCustomValidity("Não foi possível ler esta imagem. Tente outra.");
   input.reportValidity();
   input.addEventListener("change", () => input.setCustomValidity(""), { once: true });
 }
-import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings, replaceBuiltinImage, resetBuiltinImage } from "@/app/admin/actions";
-import { FormAlert, SubmitButton } from "@/components/ui/form";
+import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings, setBuiltinImage, resetBuiltinImage } from "@/app/admin/actions";
+import { FormAlert, SubmitButton, type ActionState } from "@/components/ui/form";
 import { ROLES } from "@/lib/constants";
 
 export function UploadImageForm() {
@@ -126,37 +128,73 @@ export function FeaturesForm({ features, values }: { features: Record<string, { 
 
 /** Cartão de uma ilustração padrão do site, com troca e volta ao original. */
 export function BuiltinImageCard({ path, label, current, overridden, canEdit }: { path: string; label: string; current: string; overridden: boolean; canEdit: boolean }) {
-  const [state, action] = useActionState(replaceBuiltinImage, null);
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<ActionState | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  // O arquivo vai do navegador direto para o armazenamento do Supabase (com a sessão
+  // da administradora). O servidor do site só recebe o endereço, então não gasta CPU.
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const input = form.elements.namedItem("file") as HTMLInputElement;
+    const original = input.files?.[0];
+    if (!original) {
+      setState({ error: "Primeiro clique em Escolher arquivo e selecione a nova imagem." });
+      return;
+    }
+    setBusy(true);
+    setState(null);
+    try {
+      let file: File;
+      try {
+        file = await shrinkImage(original, 1600);
+      } catch {
+        setState({ error: "Não foi possível ler esta imagem. Use uma foto JPG, PNG ou WEBP." });
+        return;
+      }
+      const ext = file.type === "image/webp" ? "webp" : file.type === "image/png" ? "png" : "jpg";
+      const name = `site/${crypto.randomUUID()}.${ext}`;
+      const supabase = createBrowserSupabase();
+      const { error } = await supabase.storage.from("public-images").upload(name, file, { contentType: file.type });
+      if (error) {
+        setState({ error: "Falha ao enviar a imagem: " + error.message + ". Saia do painel, entre de novo e tente outra vez." });
+        return;
+      }
+      const url = supabase.storage.from("public-images").getPublicUrl(name).data.publicUrl;
+      const r = await setBuiltinImage(path, url);
+      setState(r);
+      if (r.ok) {
+        setPreview(url);
+        form.reset();
+        router.refresh();
+      }
+    } catch (err) {
+      setState({ error: "Algo deu errado ao trocar a imagem. Tente de novo. (" + String(err) + ")" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <figure className="card flex flex-col overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={current} alt="" className="aspect-video w-full bg-navy-900 object-contain" />
+      <img src={preview ?? current} alt="" className="aspect-video w-full bg-navy-900 object-contain" />
       <figcaption className="flex flex-1 flex-col gap-2 p-3">
         <p className="text-sm font-semibold text-navy-900">{label}</p>
-        <p className="text-xs text-slate-500">{overridden ? "Usando a sua imagem" : "Ilustração original"}</p>
+        <p className="text-xs text-slate-500">{preview || overridden ? "Usando a sua imagem" : "Ilustração original"}</p>
         {canEdit && (
           <>
-            <form action={action} className="space-y-2">
-              <input type="hidden" name="path" value={path} />
-              <input
-                type="file"
-                name="file"
-                accept="image/jpeg,image/png,image/webp"
-                required
-                className="w-full text-xs"
-                onChange={(e) => {
-                  const input = e.target;
-                  shrinkInputFile(input).catch(() => {
-                    input.value = "";
-                    alertBadFile(input);
-                  });
-                }}
-              />
-              <SubmitButton className="btn-navy btn-sm w-full">Substituir</SubmitButton>
+            <form onSubmit={onSubmit} className="space-y-2">
+              <input type="file" name="file" accept="image/jpeg,image/png,image/webp" className="w-full text-xs" />
+              <button type="submit" className="btn-navy btn-sm w-full" disabled={busy}>
+                {busy ? "Enviando..." : "Substituir"}
+              </button>
               <FormAlert state={state} />
             </form>
-            {overridden && (
-              <form action={resetBuiltinImage}>
+            {(overridden || preview) && (
+              <form action={resetBuiltinImage} onSubmit={() => { setPreview(null); setState(null); }}>
                 <input type="hidden" name="path" value={path} />
                 <button className="btn-ghost btn-sm w-full">Voltar ao original</button>
               </form>

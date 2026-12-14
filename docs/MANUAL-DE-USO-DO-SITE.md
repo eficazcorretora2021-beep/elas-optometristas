@@ -12,7 +12,7 @@ O manual tem duas partes. A **Parte 1** mostra o que qualquer pessoa vê e pode 
 
 As imagens são do próprio site. Nas telas do painel aparecem **dados de exemplo** (como "Maria Exemplo da Silva"), só para mostrar como cada tela funciona.
 
-> **Dica:** Tudo o que você aprova ou publica no painel pode levar **até 5 minutos** para aparecer no site público. Isso é normal: o site guarda as páginas por alguns minutos para ficar rápido e continuar no plano gratuito.
+> **Dica:** O que você publica ou troca no painel aparece no site público assim que você atualiza a página do site. Se ainda aparecer a versão antiga, atualize mais uma vez. Em alguns casos (como o mapa de cadastros aprovados) pode levar até 5 minutos.
 
 # Parte 1 — O site público
 
@@ -234,7 +234,7 @@ São as ilustrações que o site usa por padrão: a capa da página inicial, os 
 2. Encontre o quadro da imagem que quer trocar (por exemplo, **Capa da página inicial**).
 3. Clique em **Escolher arquivo** dentro do quadro e selecione a nova imagem.
 4. Clique em **Substituir**. Aparece a mensagem "Imagem trocada".
-5. Em até 5 minutos, o site passa a mostrar a nova imagem em todos os lugares onde a antiga aparecia.
+5. Aparece a mensagem verde **Imagem trocada**. Abra o site e atualize a página: a nova imagem aparece em todos os lugares onde a antiga aparecia.
 6. Para desfazer, clique em **Voltar ao original** no mesmo quadro.
 
 ![Imagens fixas do site: Substituir e Voltar ao original (exemplo com a capa trocada)](imagens/adm-imagens-fixas.jpg)
@@ -304,7 +304,7 @@ Pedidos feitos em **/meus-dados** chegam aqui. Confirme a identidade da pessoa, 
 
 ## 25. Problemas comuns
 
-- **Publiquei e não apareceu no site**: espere até 5 minutos e recarregue a página.
+- **Publiquei e não apareceu no site**: atualize a página do site. Se continuar igual, espere 5 minutos e atualize de novo.
 - **"Esta tela não carregou"** no painel: clique em **Tentar de novo**. Se acontecer sempre, avise a equipe técnica. Pode ser o limite do plano gratuito da Cloudflare; a solução é o plano pago de US$ 5 por mês.
 - **O site inteiro deu erro de conexão**: o Supabase gratuito pausa o banco depois de 7 dias sem uso. Entre no Supabase e clique em **Restore**.
 - **Não recebi o e-mail de senha**: confira o spam. O e-mail padrão do Supabase tem limite de envios por hora.

@@ -38,7 +38,7 @@ export default async function Imagens() {
       <section>
         <h2 className="mb-1 text-xl font-semibold text-navy-900">Imagens fixas do site</h2>
         <p className="mb-3 text-sm text-slate-600">
-          São as ilustrações que o site usa por padrão (capa, topo das páginas e conteúdos sem foto). {can(staff) ? "Para trocar, escolha a nova imagem e clique em Substituir. O site mostra a nova imagem em até 5 minutos. Para desfazer, clique em Voltar ao original." : "Só a administradora geral pode trocá-las."}
+          São as ilustrações que o site usa por padrão (capa, topo das páginas e conteúdos sem foto). {can(staff) ? "Para trocar, escolha a nova imagem e clique em Substituir. Depois é só atualizar a página do site para ver a nova imagem. Para desfazer, clique em Voltar ao original." : "Só a administradora geral pode trocá-las."}
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {BUILTIN_IMAGES.map((b) => (

@@ -8,6 +8,10 @@
 // - Leitura: primeiro o D1 (versão mais nova da página); se não houver, a versão
 //   gerada na publicação, que fica nos arquivos estáticos do Worker (sem gravar nada).
 // - Gravação: quando uma página passa de 5 min, ela é refeita e gravada no D1.
+// - Quando o painel altera algo, purgeSiteCache() apaga o D1 e grava a hora da
+//   limpeza; a partir daí a versão da publicação é ignorada e a página é refeita
+//   na hora, já com o conteúdo novo.
+// - Dados buscados no banco (tipo "fetch") nunca usam a cópia da publicação.
 //
 // O nome abaixo é o mesmo do cache de arquivos estáticos do OpenNext, para que a
 // publicação apenas copie as páginas geradas para os arquivos (nenhuma gravação remota).
@@ -27,6 +31,7 @@ type D1 = {
 };
 
 const BINDING = "NEXT_INC_CACHE_D1";
+import { PURGE_KEY } from "./keys";
 const buildId = () => process.env.OPEN_NEXT_BUILD_ID ?? "no-build-id";
 const dbKey = (key: string, type: string = "cache") => `${buildId()}/${type}/${key}`;
 const db = () => (getCloudflareContext().env as unknown as Record<string, D1 | undefined>)[BINDING];
@@ -49,6 +54,17 @@ class D1IncrementalCache implements IncrementalCache {
       } catch (e) {
         console.error("Cache D1: falha ao ler", e);
       }
+      if (cacheType === "fetch") return null;
+      try {
+        const purge = await d
+          .prepare("SELECT last_modified FROM isr_cache WHERE k = ?1")
+          .bind(PURGE_KEY)
+          .first<{ last_modified: number }>();
+        const builtAt = (globalThis as { __BUILD_TIMESTAMP_MS__?: number }).__BUILD_TIMESTAMP_MS__ ?? 0;
+        if (purge && purge.last_modified > builtAt) return null;
+      } catch {
+        // sem a marca de limpeza, segue para a versão da publicação
+      }
     }
     return staticAssetsCache.get(key, cacheType);
   }
@@ -66,7 +82,10 @@ class D1IncrementalCache implements IncrementalCache {
         .run();
       // De vez em quando, apaga páginas de publicações antigas.
       if (Math.random() < 0.05) {
-        await d.prepare("DELETE FROM isr_cache WHERE k NOT LIKE ?1").bind(`${buildId()}/%`).run();
+        await d
+          .prepare("DELETE FROM isr_cache WHERE k NOT LIKE ?1 AND k <> ?2")
+          .bind(`${buildId()}/%`, PURGE_KEY)
+          .run();
       }
     } catch (e) {
       console.error("Cache D1: falha ao gravar", e);
@@ -84,4 +103,5 @@ class D1IncrementalCache implements IncrementalCache {
   }
 }
 
-export default new D1IncrementalCache();
+const d1IncrementalCache = new D1IncrementalCache();
+export default d1IncrementalCache;

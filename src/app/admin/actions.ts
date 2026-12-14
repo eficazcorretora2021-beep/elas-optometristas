@@ -4,6 +4,8 @@ import { imageKind } from "@/lib/image-kind";
 import { BUILTIN_PATHS } from "@/lib/site-images";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
+import { purgeSiteCache } from "@/lib/cache/purge";
+import { SUPABASE_URL } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -18,6 +20,12 @@ const s = (fd: FormData, k: string) => {
   const v = fd.get(k);
   return typeof v === "string" ? v.trim() : "";
 };
+
+/** Atualiza o site público na hora (limpa o cache das páginas). */
+async function refreshSite() {
+  await purgeSiteCache();
+  revalidatePath("/", "layout");
+}
 
 // ---------------------------------------------------------------------------
 // Upload de imagem pública (bucket public-images)
@@ -124,7 +132,7 @@ export async function saveEntity(entityKey: string, id: string | null, _: Action
     if (error.code === "42501") return { error: "Sua função não tem permissão para esta ação." };
     return { error: "Não foi possível salvar: " + error.message };
   }
-  revalidatePath("/", "layout");
+  await refreshSite();
   redirect(`/admin/conteudo/${entityKey}?ok=1`);
 }
 
@@ -141,7 +149,7 @@ export async function setEntityStatus(fd: FormData) {
     patch.published_at = new Date().toISOString();
   }
   await supabase.from(def.table).update(patch).eq("id", s(fd, "id"));
-  revalidatePath("/", "layout");
+  await refreshSite();
 }
 
 export async function deleteEntity(fd: FormData) {
@@ -150,7 +158,7 @@ export async function deleteEntity(fd: FormData) {
   await requireStaff("admin_geral");
   const supabase = await createClient();
   await supabase.from(def.table).delete().eq("id", s(fd, "id"));
-  revalidatePath("/", "layout");
+  await refreshSite();
   redirect(`/admin/conteudo/${s(fd, "entity")}?ok=1`);
 }
 
@@ -238,7 +246,7 @@ export async function moderateTestimonial(fd: FormData) {
   }
   revalidatePath("/admin/depoimentos");
   revalidatePath("/historias");
-  revalidatePath("/");
+  await refreshSite();
 }
 
 // ---------------------------------------------------------------------------
@@ -353,7 +361,7 @@ export async function saveSettings(_: ActionState | null, fd: FormData): Promise
   } else return { error: "Seção inválida." };
   const { error } = await supabase.from("site_settings").upsert({ key, value, updated_by: staff.id });
   if (error) return { error: error.message };
-  revalidatePath("/", "layout");
+  await refreshSite();
   return { ok: true, message: "Configurações salvas." };
 }
 
@@ -383,21 +391,24 @@ async function saveImageOverride(path: string, url: string | null) {
   if (previous && previous !== url && previous.includes(marker + "site/")) {
     await supabase.storage.from("public-images").remove([previous.split(marker)[1]]);
   }
-  revalidatePath("/", "layout");
+  await refreshSite();
   return { ok: true };
 }
 
-export async function replaceBuiltinImage(_: ActionState | null, fd: FormData): Promise<ActionState> {
+/**
+ * Troca uma imagem fixa do site. O arquivo já foi enviado pelo navegador direto
+ * para o armazenamento (pasta "site"); aqui só gravamos o endereço.
+ */
+export async function setBuiltinImage(path: string, url: string): Promise<ActionState> {
   await requireStaff("admin_geral");
-  const path = s(fd, "path");
   if (!BUILTIN_PATHS.has(path)) return { error: "Imagem inválida." };
-  const file = fd.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Escolha uma imagem." };
-  const up = await uploadPublicImage(file, "site");
-  if (up.error) return { error: up.error };
-  const r = await saveImageOverride(path, up.url!);
-  if (r.error) return { error: r.error };
-  return { ok: true, message: "Imagem trocada. O site mostra a nova imagem em até 5 minutos." };
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/public-images/site/`;
+  if (typeof url !== "string" || !url.startsWith(prefix) || !/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(url.slice(prefix.length))) {
+    return { error: "Endereço de imagem inválido." };
+  }
+  const r = await saveImageOverride(path, url);
+  if (r.error) return { error: "Não foi possível salvar: " + r.error };
+  return { ok: true, message: "Imagem trocada. Atualize a página do site para ver." };
 }
 
 export async function resetBuiltinImage(fd: FormData) {
