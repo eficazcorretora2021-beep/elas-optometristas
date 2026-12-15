@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/env";
 import { SITE_NAME, SLOGAN } from "@/lib/constants";
 import { getSettings } from "@/lib/data";
+import { normalizeTheme, themeCss } from "@/lib/theme";
 
 const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -29,12 +30,18 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0A1A33", width: "device-width", initialScale: 1 };
+export async function generateViewport(): Promise<Viewport> {
+  const t = normalizeTheme((await getSettings()).tema);
+  return { themeColor: t.principal, width: "device-width", initialScale: 1 };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Cores escolhidas no painel (Configurações → Cores do site).
+  const css = themeCss(normalizeTheme((await getSettings()).tema));
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen">
+        {css && <style id="cores-do-site" dangerouslySetInnerHTML={{ __html: css }} />}
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
           Pular para o conteúdo
         </a>

@@ -5,6 +5,7 @@ import { BUILTIN_PATHS } from "@/lib/site-images";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { purgeSiteCache } from "@/lib/cache/purge";
+import { DEFAULT_THEME, checkTheme } from "@/lib/theme";
 import { SUPABASE_URL } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -363,6 +364,20 @@ export async function saveSettings(_: ActionState | null, fd: FormData): Promise
   if (error) return { error: error.message };
   await refreshSite();
   return { ok: true, message: "Configurações salvas." };
+}
+
+export async function saveTheme(_: ActionState | null, fd: FormData): Promise<ActionState> {
+  const staff = await requireStaff("admin_geral");
+  const theme = fd.get("reset") === "1"
+    ? DEFAULT_THEME
+    : { principal: s(fd, "principal").toLowerCase(), destaque: s(fd, "destaque").toLowerCase(), fundo: s(fd, "fundo").toLowerCase() };
+  const problem = checkTheme(theme);
+  if (problem) return { error: problem };
+  const supabase = await createClient();
+  const { error } = await supabase.from("site_settings").upsert({ key: "tema", value: theme, updated_by: staff.id });
+  if (error) return { error: error.message };
+  await refreshSite();
+  return { ok: true, message: fd.get("reset") === "1" ? "Cores originais restauradas. Atualize o site para ver." : "Cores salvas. Atualize o site para ver." };
 }
 
 export async function runExpireOpportunities() {

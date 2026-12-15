@@ -2,6 +2,8 @@ import { requireStaff } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { FEATURES } from "@/lib/constants";
 import { FeaturesForm, SettingsForm } from "@/components/admin/forms";
+import { ThemeForm } from "@/components/admin/ThemeForm";
+import { normalizeTheme } from "@/lib/theme";
 
 export default async function Configuracoes() {
   await requireStaff("admin_geral");
@@ -9,6 +11,7 @@ export default async function Configuracoes() {
   return (
     <div className="max-w-5xl space-y-6">
       <h1 className="text-3xl font-semibold text-navy-900">Configurações</h1>
+      <ThemeForm current={normalizeTheme(s.tema)} />
       <SettingsForm section="institucional" title="Informações institucionais" values={s.institucional} fields={[
         { name: "nome", label: "Nome" }, { name: "slogan", label: "Slogan" }, { name: "subtitulo", label: "Subtítulo" },
         { name: "email_contato", label: "E-mail de contato" }, { name: "email_privacidade", label: "E-mail da encarregada de dados (LGPD)" },

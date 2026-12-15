@@ -63,9 +63,9 @@ export function BrazilTileMap({ rows }: { rows: MapRow[] }) {
             const alpha = n ? 0.25 + 0.75 * (n / max) : 0;
             return (
               <g key={s.uf} transform={`translate(${c * S + 2} ${r * S + 2})`} className="cursor-pointer" onClick={() => setSelected(s.uf)} role="button" tabIndex={0} aria-label={`${s.name}: ${n} integrante(s)`} onKeyDown={(e) => e.key === "Enter" && setSelected(s.uf)}>
-                <rect width={S - 4} height={S - 4} rx="10" fill={n ? `rgba(194,162,106,${alpha})` : "#F7F2EA"} stroke={selected === s.uf ? "#0A1A33" : "#E4D1AD"} strokeWidth={selected === s.uf ? 3 : 1} opacity={dim ? 0.3 : 1} />
-                <text x={(S - 4) / 2} y={22} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0A1A33">{s.uf}</text>
-                <text x={(S - 4) / 2} y={39} textAnchor="middle" fontSize="11" fill="#173257">{n || ""}</text>
+                <rect width={S - 4} height={S - 4} rx="10" style={{ fill: n ? `color-mix(in srgb, var(--color-gold-500) ${Math.round(alpha * 100)}%, transparent)` : "var(--color-cream-100)", stroke: selected === s.uf ? "var(--color-navy-900)" : "var(--color-gold-300)" }} strokeWidth={selected === s.uf ? 3 : 1} opacity={dim ? 0.3 : 1} />
+                <text x={(S - 4) / 2} y={22} textAnchor="middle" fontSize="13" fontWeight="700" style={{ fill: "var(--color-navy-900)" }}>{s.uf}</text>
+                <text x={(S - 4) / 2} y={39} textAnchor="middle" fontSize="11" style={{ fill: "var(--color-navy-700)" }}>{n || ""}</text>
               </g>
             );
           })}
