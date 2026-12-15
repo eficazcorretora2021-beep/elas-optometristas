@@ -37,7 +37,10 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Cores escolhidas no painel (Configurações → Cores do site).
-  const css = themeCss(normalizeTheme((await getSettings()).tema));
+  const settings = await getSettings();
+  const css = themeCss(normalizeTheme(settings.tema));
+  // Contagem de visitas (Cloudflare Web Analytics): sem cookies e sem dados pessoais.
+  const cfToken = /^[0-9a-f]{32}$/.test(settings.seo.analytics_id ?? "") ? settings.seo.analytics_id : null;
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen">
@@ -46,6 +49,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Pular para o conteúdo
         </a>
         {children}
+        {cfToken && (
+          <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })} />
+        )}
       </body>
     </html>
   );

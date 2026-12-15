@@ -356,6 +356,13 @@ export async function saveSettings(_: ActionState | null, fd: FormData): Promise
     value = Object.fromEntries(fd.getAll("recursos_keys").map((k) => [String(k), fd.get(`r_${k}`) === "on"]));
   } else if (SETTINGS_KEYS[key]) {
     value = Object.fromEntries(SETTINGS_KEYS[key].map((k) => [k, s(fd, k)]));
+    if (key === "seo" && value.analytics_id) {
+      // Aceita o token sozinho ou o código inteiro copiado da Cloudflare.
+      const raw = String(value.analytics_id);
+      const token = raw.match(/"token"\s*:\s*"([0-9a-f]{32})"/i)?.[1] ?? raw.match(/^[0-9a-f]{32}$/i)?.[0];
+      if (!token) return { error: "Token da Cloudflare inválido. Copie o código de Web Analytics de novo (o token tem 32 letras e números)." };
+      value.analytics_id = token.toLowerCase();
+    }
     for (const [k, v] of Object.entries(value)) {
       if (k.endsWith("_url") && v && !/^https:\/\//.test(String(v))) return { error: `O campo ${k} deve começar com https://` };
     }

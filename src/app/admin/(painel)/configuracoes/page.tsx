@@ -23,9 +23,9 @@ export default async function Configuracoes() {
         { name: "linkedin_url", label: "LinkedIn" }, { name: "youtube_url", label: "YouTube" },
       ]} />
       <FeaturesForm features={FEATURES} values={s.recursos} />
-      <SettingsForm section="seo" title="Google e análise de acesso" values={s.seo} fields={[
+      <SettingsForm section="seo" title="Google e contagem de visitas" values={s.seo} fields={[
         { name: "google_site_verification", label: "Código de verificação do Google Search Console", hint: "Apenas o valor do content da meta tag." },
-        { name: "analytics_id", label: "ID de análise de acesso (reservado)", hint: "A análise de acesso básica pode ser ativada na Netlify." },
+        { name: "analytics_id", label: "Token do Cloudflare Web Analytics (contagem de visitas)", hint: "Cole aqui o token (ou o código inteiro) que a Cloudflare mostra em Web Analytics. Deixe em branco para desligar. As visitas aparecem no painel da Cloudflare, em Web Analytics." },
       ]} />
     </div>
   );
