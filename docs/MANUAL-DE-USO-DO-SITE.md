@@ -276,6 +276,15 @@ Aqui você muda os textos institucionais (nome, slogan, apresentação, missão)
 ![Configurações](imagens/adm-config.jpg)
 *Configurações*
 
+**Cores do site** (no topo de Configurações):
+
+1. Clique em um dos temas prontos (por exemplo, **Vinho e rosé**) ou escolha cada cor no quadradinho colorido: **cor principal** (escura: topo, rodapé e títulos), **cor de destaque** (botões e detalhes) e **cor de fundo** (bem clara).
+2. A **prévia** ao lado mostra como fica antes de salvar.
+3. Clique em **Salvar cores** e atualize o site.
+4. Se uma cor deixar o texto difícil de ler, aparece um aviso e as cores não são salvas.
+5. Para desfazer, clique em **Voltar às cores originais**.
+6. A logomarca e as ilustrações continuam com as cores delas. Para mudar, troque as imagens em **Imagens**.
+
 ## 21. Solicitações LGPD
 
 Pedidos feitos em **/meus-dados** chegam aqui. Confirme a identidade da pessoa, atenda o pedido (o prazo recomendado é de até 15 dias) e mude o status para **Concluída**.
