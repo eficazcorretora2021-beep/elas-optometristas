@@ -136,11 +136,75 @@ export const REPORT_STATUS: Record<string, string> = {
   arquivado: "Arquivado",
 };
 
-export const ROLES: Record<string, { label: string; description: string }> = {
-  admin_geral: { label: "Administradora geral", description: "Acesso total, equipe, configurações, exportação e histórico." },
-  moderadora: { label: "Moderadora", description: "Cadastros, depoimentos, relatos (denúncias) e mensagens." },
-  oportunidades: { label: "Responsável por oportunidades", description: "Mural de vagas e oportunidades." },
-  noticias: { label: "Responsável por notícias", description: "Notícias, destaques, cursos, fornecedores e agenda." },
+export type RoleInfo = { label: string; description: string; summary: string; can: string[]; cannot: string[] };
+
+export const ROLES: Record<string, RoleInfo> = {
+  admin_geral: {
+    label: "Administradora geral",
+    description: "Acesso total, equipe, configurações, exportação e histórico.",
+    summary: "Cuida de tudo no painel. É a única que pode dar acesso a outras pessoas e mudar as configurações do site.",
+    can: [
+      "Ver e fazer tudo o que as outras três funções fazem",
+      "Aprovar ou recusar cadastros, depoimentos e relatos",
+      "Publicar notícias, vagas, cursos, fornecedores e agenda",
+      "Convidar pessoas para o painel, trocar a função delas ou tirar o acesso",
+      "Mudar configurações: cores, textos, redes sociais, mensagem de boas-vindas e lançamento do site",
+      "Trocar as imagens fixas do site e cadastrar as administradoras do WhatsApp",
+      "Exportar dados, atender pedidos LGPD e ver o histórico de ações",
+    ],
+    cannot: ["Tirar o próprio acesso (outra administradora geral precisa fazer isso)"],
+  },
+  moderadora: {
+    label: "Moderadora",
+    description: "Cadastros, depoimentos, relatos (denúncias) e mensagens.",
+    summary: "Analisa o que as pessoas enviam pelo site antes de qualquer coisa ser aprovada ou publicada.",
+    can: [
+      "Ver os pedidos de cadastro (com foto e dados) e aprovar, recusar ou pedir mais informações",
+      "Enviar o convite do grupo pelo WhatsApp e marcar se foi aceito",
+      "Aprovar ou recusar depoimentos (Histórias que fortalecem)",
+      "Analisar os relatos do VAMOS DENUNCIAR",
+      "Publicar e editar notícias (por exemplo, um relato já verificado em VAMOS DENUNCIAR)",
+      "Ler e responder mensagens e sugestões",
+      "Enviar imagens para usar nos conteúdos",
+    ],
+    cannot: [
+      "Publicar vagas, cursos, fornecedores ou agenda",
+      "Mudar configurações do site, dar acesso a outras pessoas ou exportar dados",
+    ],
+  },
+  oportunidades: {
+    label: "Responsável por oportunidades",
+    description: "Mural de vagas e oportunidades.",
+    summary: "Cuida só do mural de vagas e oportunidades.",
+    can: [
+      "Ver as vagas enviadas pelo site e aprovar, recusar ou editar",
+      "Cadastrar novas vagas e definir a data de validade",
+      "Encerrar vagas vencidas ou já preenchidas",
+      "Enviar imagens para usar nos conteúdos",
+    ],
+    cannot: [
+      "Ver os cadastros das integrantes, depoimentos, relatos ou mensagens",
+      "Publicar notícias, cursos, fornecedores ou agenda",
+      "Mudar configurações do site ou dar acesso a outras pessoas",
+    ],
+  },
+  noticias: {
+    label: "Responsável por notícias",
+    description: "Notícias, destaques, cursos, fornecedores e agenda.",
+    summary: "Cuida do conteúdo informativo do site.",
+    can: [
+      "Publicar e editar notícias e os 3 destaques (VAMOS ANALISAR, VAMOS DENUNCIAR e VAMOS CONHECER)",
+      "Publicar cursos e capacitações",
+      "Publicar fornecedores, inclusive os patrocinados",
+      "Publicar eventos na agenda",
+      "Enviar e apagar imagens usadas nos conteúdos",
+    ],
+    cannot: [
+      "Ver os cadastros das integrantes, depoimentos, relatos ou mensagens",
+      "Publicar ou aprovar vagas",
+      "Mudar configurações do site ou dar acesso a outras pessoas",
+    ],
+  },
 };
 
 export const FEATURES: Record<string, { title: string; description: string }> = {

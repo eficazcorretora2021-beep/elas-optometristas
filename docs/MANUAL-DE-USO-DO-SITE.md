@@ -261,7 +261,79 @@ Lista de quem envia os convites: Alexandra, Carol Stoian e Rita Pardo. Aqui voc�
 
 ## 19. Equipe do painel (quem acessa o painel)
 
-Funções: **Administradora geral** (tudo), **Moderadora** (cadastros, depoimentos, relatos e mensagens), **Responsável por oportunidades** (vagas) e **Responsável por notícias** (notícias, cursos, fornecedores e agenda).
+Cada pessoa do painel tem uma função. A função decide o que ela vê e o que pode aprovar ou publicar. Todas as funções acessam **Visão geral** e **Minha conta e segurança**. Quem está como **Sem acesso**, ou com **Ativa** desmarcado, não entra no painel. A mesma explicação aparece na tela **Equipe do painel**.
+
+### Administradora geral
+
+Cuida de tudo no painel. É a única que pode dar acesso a outras pessoas e mudar as configurações do site.
+
+**Pode:**
+
+- Ver e fazer tudo o que as outras três funções fazem
+- Aprovar ou recusar cadastros, depoimentos e relatos
+- Publicar notícias, vagas, cursos, fornecedores e agenda
+- Convidar pessoas para o painel, trocar a função delas ou tirar o acesso
+- Mudar configurações: cores, textos, redes sociais, mensagem de boas-vindas e lançamento do site
+- Trocar as imagens fixas do site e cadastrar as administradoras do WhatsApp
+- Exportar dados, atender pedidos LGPD e ver o histórico de ações
+
+**Não pode:**
+
+- Tirar o próprio acesso (outra administradora geral precisa fazer isso)
+
+### Moderadora
+
+Analisa o que as pessoas enviam pelo site antes de qualquer coisa ser aprovada ou publicada.
+
+**Pode:**
+
+- Ver os pedidos de cadastro (com foto e dados) e aprovar, recusar ou pedir mais informações
+- Enviar o convite do grupo pelo WhatsApp e marcar se foi aceito
+- Aprovar ou recusar depoimentos (Histórias que fortalecem)
+- Analisar os relatos do VAMOS DENUNCIAR
+- Publicar e editar notícias (por exemplo, um relato já verificado em VAMOS DENUNCIAR)
+- Ler e responder mensagens e sugestões
+- Enviar imagens para usar nos conteúdos
+
+**Não pode:**
+
+- Publicar vagas, cursos, fornecedores ou agenda
+- Mudar configurações do site, dar acesso a outras pessoas ou exportar dados
+
+### Responsável por oportunidades
+
+Cuida só do mural de vagas e oportunidades.
+
+**Pode:**
+
+- Ver as vagas enviadas pelo site e aprovar, recusar ou editar
+- Cadastrar novas vagas e definir a data de validade
+- Encerrar vagas vencidas ou já preenchidas
+- Enviar imagens para usar nos conteúdos
+
+**Não pode:**
+
+- Ver os cadastros das integrantes, depoimentos, relatos ou mensagens
+- Publicar notícias, cursos, fornecedores ou agenda
+- Mudar configurações do site ou dar acesso a outras pessoas
+
+### Responsável por notícias
+
+Cuida do conteúdo informativo do site.
+
+**Pode:**
+
+- Publicar e editar notícias e os 3 destaques (VAMOS ANALISAR, VAMOS DENUNCIAR e VAMOS CONHECER)
+- Publicar cursos e capacitações
+- Publicar fornecedores, inclusive os patrocinados
+- Publicar eventos na agenda
+- Enviar e apagar imagens usadas nos conteúdos
+
+**Não pode:**
+
+- Ver os cadastros das integrantes, depoimentos, relatos ou mensagens
+- Publicar ou aprovar vagas
+- Mudar configurações do site ou dar acesso a outras pessoas
 
 Para dar acesso a uma nova pessoa:
 
