@@ -88,9 +88,8 @@ export default async function Home() {
                 <article key={key} className="card flex flex-col overflow-hidden">
                   <div className="relative aspect-[16/9] bg-navy-900">
                     <SiteImg src={n?.image_url || AREA_IMAGES[key]} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
-                    <span className="absolute left-4 top-4 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-widest text-navy-950">
-                      {area.title}
-                    </span>
+                    {/* O nome do destaque já aparece na imagem; fica só para leitores de tela. */}
+                    <span className="sr-only">{area.title}</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-5">
                     {n ? (
