@@ -15,6 +15,8 @@ export type Settings = {
   boas_vindas: Record<string, string>;
   /** mostrar_site = "sim" depois do lançamento: o formulário /cadastro passa a mostrar o link do site */
   lancamento: Record<string, string>;
+  /** link secreto de prévia: só o resumo (hash) do código e a data (ver src/lib/preview.ts) */
+  previa: Record<string, string>;
 };
 
 const DEFAULTS: Settings = {
@@ -26,6 +28,7 @@ const DEFAULTS: Settings = {
   tema: {},
   boas_vindas: {},
   lancamento: {},
+  previa: {},
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {

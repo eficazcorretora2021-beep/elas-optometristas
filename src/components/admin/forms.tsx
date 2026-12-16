@@ -9,7 +9,7 @@ function alertBadFile(input: HTMLInputElement) {
   input.reportValidity();
   input.addEventListener("change", () => input.setCustomValidity(""), { once: true });
 }
-import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings, setBuiltinImage, resetBuiltinImage } from "@/app/admin/actions";
+import { uploadImageAction, saveWhatsappAdmin, inviteTeamMember, saveSettings, setBuiltinImage, resetBuiltinImage, createPreviewLink, revokePreviewLink } from "@/app/admin/actions";
 import { FormAlert, SubmitButton, type ActionState } from "@/components/ui/form";
 import { ROLES } from "@/lib/constants";
 
@@ -227,5 +227,75 @@ export function LaunchForm({ on }: { on: boolean }) {
       <FormAlert state={state} />
       <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
     </form>
+  );
+}
+
+/** Link secreto de prévia (Configurações → Lançamento do site). */
+export function PreviewLinkForm({ active, createdAt }: { active: boolean; createdAt?: string }) {
+  const [state, setState] = useState<ActionState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const router = useRouter();
+  const link = state?.data?.link;
+  async function run(fn: () => Promise<ActionState>, confirmText?: string) {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    setCopied(false);
+    try {
+      setState(await fn());
+      router.refresh();
+    } catch {
+      setState({ error: "Não foi possível concluir. Tente de novo." });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const whatsText = link
+    ? `Oi! Este é o link para ver o site da ELAS OPTOMETRISTAS antes do lançamento. Abra no seu celular. Por favor, não repasse: quem abrir este link vê o site. ${link}`
+    : "";
+  return (
+    <div className="card space-y-3 p-5">
+      <h2 className="text-lg font-semibold text-navy-900">Link de prévia (ver o site antes do lançamento)</h2>
+      <p className="text-sm text-slate-600">
+        Quem abrir este link no celular ou computador passa a ver o site completo nesse aparelho, sem precisar entrar no painel.
+        Envie só para quem pode ver o site antes do lançamento e peça para não repassar.
+      </p>
+      <p className="text-sm">
+        {active
+          ? <>Situação: <strong className="text-emerald-800">link ligado</strong>{createdAt ? ` (criado em ${new Date(createdAt).toLocaleDateString("pt-BR")})` : ""}.</>
+          : <>Situação: <strong>nenhum link ligado</strong>.</>}
+      </p>
+      {link && (
+        <div className="space-y-2 rounded-lg border border-gold-300 bg-cream-50 p-3 text-sm">
+          <p className="font-semibold text-navy-900">Seu link (aparece só agora, copie e guarde):</p>
+          <p className="break-all font-mono text-xs">{link}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-navy btn-sm" onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true))}>
+              {copied ? "Copiado!" : "Copiar link"}
+            </button>
+            <a className="btn-outline btn-sm" href={`https://wa.me/?text=${encodeURIComponent(whatsText)}`} target="_blank" rel="noopener noreferrer">
+              Enviar pelo WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
+      {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {state?.ok && state.message && <p role="status" className="text-sm text-emerald-800">{state.message}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          className="btn-navy btn-sm"
+          onClick={() => run(createPreviewLink, active ? "Gerar um link novo desliga o link antigo: quem usava o antigo volta a ver \u201cEm breve\u201d até abrir o novo. Continuar?" : undefined)}
+        >
+          {active ? "Gerar link novo" : "Gerar link de prévia"}
+        </button>
+        {active && (
+          <button type="button" disabled={busy} className="btn-outline btn-sm" onClick={() => run(revokePreviewLink, "Desligar o link? Todos os aparelhos que usavam o link voltam a ver \u201cEm breve\u201d.")}>
+            Desligar link
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

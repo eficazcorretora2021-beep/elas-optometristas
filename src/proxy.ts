@@ -1,33 +1,39 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { PREVIEW_COOKIE, sha256Hex } from "@/lib/preview";
 
 // 1) Painel: renova a sessão e barra quem não está logada.
 // 2) Site público: até o lançamento (Configurações → "Lançamento do site"), quem não é
-//    da equipe do painel vê a página "Em breve". O formulário /cadastro fica sempre aberto.
+//    da equipe do painel nem abriu o link de prévia vê a página "Em breve".
+//    O formulário /cadastro fica sempre aberto.
 
 const LAUNCH_TTL_MS = 30_000;
-let launchCache: { on: boolean; at: number } | null = null;
+type Gate = { on: boolean; previewHash: string | null };
+let gateCache: { gate: Gate; at: number } | null = null;
 
-/** Lê site_settings.lancamento.mostrar_site (guardado por 30 s em memória). */
-async function siteLaunched(url: string, key: string): Promise<boolean> {
-  if (launchCache && Date.now() - launchCache.at < LAUNCH_TTL_MS) return launchCache.on;
+/** Lê lancamento.mostrar_site e o resumo (hash) do link de prévia, guardados 30 s em memória. */
+async function readGate(url: string, key: string): Promise<Gate> {
+  if (gateCache && Date.now() - gateCache.at < LAUNCH_TTL_MS) return gateCache.gate;
   try {
-    const res = await fetch(`${url}/rest/v1/site_settings?key=eq.lancamento&select=value`, {
+    const res = await fetch(`${url}/rest/v1/site_settings?key=in.(lancamento,previa)&select=key,value`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       cache: "no-store",
     });
     if (!res.ok) throw new Error(String(res.status));
-    const rows = (await res.json()) as { value?: { mostrar_site?: string } }[];
-    const on = rows[0]?.value?.mostrar_site === "sim";
-    launchCache = { on, at: Date.now() };
-    return on;
+    const rows = (await res.json()) as { key: string; value?: { mostrar_site?: string; hash?: string } }[];
+    const launch = rows.find((r) => r.key === "lancamento")?.value;
+    const hash = rows.find((r) => r.key === "previa")?.value?.hash;
+    const gate = { on: launch?.mostrar_site === "sim", previewHash: typeof hash === "string" && hash.length === 64 ? hash : null };
+    gateCache = { gate, at: Date.now() };
+    return gate;
   } catch {
     // Se o banco falhar, mantém o site fechado (mais seguro para a surpresa).
-    return launchCache?.on ?? false;
+    return gateCache?.gate ?? { on: false, previewHash: null };
   }
 }
 
-const ALWAYS_OPEN = ["/cadastro", "/em-breve", "/api", "/admin"];
+
+const ALWAYS_OPEN = ["/cadastro", "/em-breve", "/api", "/admin", "/previa"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -39,7 +45,14 @@ export async function proxy(request: NextRequest) {
 
   if (!isAdmin) {
     if (ALWAYS_OPEN.some((p) => path === p || path.startsWith(p + "/"))) return response;
-    if (await siteLaunched(url, key)) return response;
+    const gate = await readGate(url, key);
+    if (gate.on) return response;
+    // Celular liberado pelo link secreto de prévia (Configurações → Lançamento do site).
+    const preview = request.cookies.get(PREVIEW_COOKIE)?.value;
+    if (preview && gate.previewHash && (await sha256Hex(preview)) === gate.previewHash) {
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
   }
 
   const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));

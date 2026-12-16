@@ -2,7 +2,8 @@
 
 import { imageKind } from "@/lib/image-kind";
 import { BUILTIN_PATHS } from "@/lib/site-images";
-import { randomUUID } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
+import { sha256Hex } from "@/lib/preview";
 import { revalidatePath } from "next/cache";
 import { purgeSiteCache } from "@/lib/cache/purge";
 import { DEFAULT_THEME, checkTheme } from "@/lib/theme";
@@ -376,6 +377,29 @@ export async function saveSettings(_: ActionState | null, fd: FormData): Promise
   if (error) return { error: error.message };
   await refreshSite();
   return { ok: true, message: "Configurações salvas." };
+}
+
+// Link secreto de prévia: libera o site completo em um aparelho antes do lançamento.
+// O código aparece só uma vez, na hora de gerar; no banco fica só o resumo (hash).
+export async function createPreviewLink(): Promise<ActionState> {
+  const staff = await requireStaff("admin_geral");
+  const token = randomBytes(24).toString("base64url");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ key: "previa", value: { hash: await sha256Hex(token), criado_em: new Date().toISOString() }, updated_by: staff.id });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/configuracoes");
+  return { ok: true, message: "Link criado. Copie agora: ele aparece só desta vez.", data: { link: `${SITE_URL}/previa/${token}` } };
+}
+
+export async function revokePreviewLink(): Promise<ActionState> {
+  await requireStaff("admin_geral");
+  const supabase = await createClient();
+  const { error } = await supabase.from("site_settings").delete().eq("key", "previa");
+  if (error) return { error: error.message };
+  revalidatePath("/admin/configuracoes");
+  return { ok: true, message: "Link desligado. Os celulares que usavam o link voltam a ver \u201cEm breve\u201d em até 1 minuto." };
 }
 
 export async function saveTheme(_: ActionState | null, fd: FormData): Promise<ActionState> {
