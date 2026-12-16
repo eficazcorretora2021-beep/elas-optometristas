@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteImg } from "@/components/SiteImage";
+import { ZoomImage } from "@/components/ZoomImage";
 import { Badge } from "@/components/ui/misc";
 import { COURSE_KINDS, JOB_TYPES, MODALITIES, ORIGINS, SERVICE_TYPES, SUPPLIER_CATEGORIES } from "@/lib/constants";
 import { formatDate, formatPhone, instagramUrl, safeUrl, waLink } from "@/lib/format";
@@ -96,9 +97,16 @@ export function CourseCard({ c }: { c: Course }) {
   const site = safeUrl(c.website);
   return (
     <article className="card flex h-full flex-col overflow-hidden">
-      <div className="aspect-[16/9] bg-navy-900">
-        <SiteImg src={c.image_url || "/imagens/temas/cursos.svg"} alt="" className="h-full w-full object-cover" loading="lazy" />
-      </div>
+      {c.image_url ? (
+        // Encarte do curso: aparece inteiro no card e abre ampliado ao tocar.
+        <ZoomImage src={c.image_url} alt={`Encarte: ${c.name}`} className="bg-cream-100">
+          <img src={c.image_url} alt={`Encarte: ${c.name}`} className="mx-auto max-h-[28rem] w-full object-contain" loading="lazy" />
+        </ZoomImage>
+      ) : (
+        <div className="aspect-[16/9] bg-navy-900">
+          <SiteImg src="/imagens/temas/cursos.svg" alt="" className="h-full w-full object-cover" loading="lazy" />
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex flex-wrap gap-2">
           <Badge>{COURSE_KINDS[c.kind] ?? c.kind}</Badge>
@@ -133,11 +141,10 @@ export function SupplierCard({ s }: { s: Supplier }) {
   return (
     <article className={`card flex h-full flex-col overflow-hidden ${s.sponsored ? "ring-1 ring-gold-400" : ""}`}>
       {s.logo_url && (
-        // Logomarca ou encarte em destaque; ao tocar, abre a imagem inteira em outra aba.
-        <a href={s.logo_url} target="_blank" rel="noopener noreferrer" className="group relative block bg-cream-100" title="Ver imagem ampliada">
-          <img src={s.logo_url} alt={`Imagem de ${s.name}`} className="mx-auto max-h-[28rem] w-full object-contain transition group-hover:opacity-90" loading="lazy" />
-          <span className="absolute bottom-2 right-2 rounded-full bg-navy-900/80 px-3 py-1 text-xs font-medium text-cream-50">Toque para ampliar</span>
-        </a>
+        // Logomarca ou encarte em destaque; ao tocar, abre a imagem inteira.
+        <ZoomImage src={s.logo_url} alt={`Imagem de ${s.name}`} className="bg-cream-100">
+          <img src={s.logo_url} alt={`Imagem de ${s.name}`} className="mx-auto max-h-[28rem] w-full object-contain" loading="lazy" />
+        </ZoomImage>
       )}
       <div className="flex flex-1 flex-col gap-3 p-5">
       <div className="flex items-center gap-3">
@@ -157,9 +164,9 @@ export function SupplierCard({ s }: { s: Supplier }) {
       {s.images?.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {s.images.slice(0, 3).map((src) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer" title="Ver imagem ampliada">
-              <img src={src} alt="" className="aspect-square w-full rounded-lg object-cover" loading="lazy" />
-            </a>
+            <ZoomImage key={src} src={src} alt={`Imagem de ${s.name}`} className="overflow-hidden rounded-lg [&>span]:hidden">
+              <img src={src} alt="" className="aspect-square w-full object-cover" loading="lazy" />
+            </ZoomImage>
           ))}
         </div>
       )}
