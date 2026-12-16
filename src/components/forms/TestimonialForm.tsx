@@ -4,6 +4,7 @@ import { submitTestimonial } from "@/app/actions/public";
 import { AntiSpam, Check, Field, FormAlert, Select, SubmitButton, TextArea } from "@/components/ui/form";
 import { STATES } from "@/lib/constants";
 import { PhotoInput } from "./PhotoInput";
+import { StoryField } from "./StoryField";
 
 const UF_OPTIONS = Object.fromEntries(STATES.map((s) => [s.uf, `${s.name} (${s.uf})`]));
 
@@ -31,7 +32,7 @@ export function TestimonialForm() {
         <Field label="Tempo de experiência" name="experience" placeholder="Ex.: 8 anos" error={f.experience} />
         <Field label="Instagram" name="instagram" placeholder="@seuperfil" error={f.instagram} />
         <Field label="Telefone (opcional)" name="phone" type="tel" error={f.phone} />
-        <TextArea label="Sua história" name="story" required rows={7} maxLength={6000} className="sm:col-span-2" error={f.story} />
+        <StoryField error={f.story} />
         <TextArea label="Aprendizados" name="learnings" rows={3} maxLength={2000} className="sm:col-span-2" error={f.learnings} />
         <TextArea label="Mensagem inspiradora" name="message" rows={2} maxLength={600} className="sm:col-span-2" error={f.message} />
       </div>

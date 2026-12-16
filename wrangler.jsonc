@@ -20,5 +20,6 @@
       "database_id": "04510511-a2b3-4897-9d1a-f93c74ef4333"
     }
   ],
+  "ai": { "binding": "AI" },
   "observability": { "enabled": true }
 }

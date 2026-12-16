@@ -23,6 +23,7 @@ export default async function PrivacidadePage() {
           <li><strong>Relatos, contato e solicitações LGPD:</strong> as informações enviadas nos formulários.</li>
           <li><strong>Segurança:</strong> um código irreversível (hash) do endereço IP, usado apenas para impedir spam, apagado em até 2 dias.</li>
           <li><strong>Contagem de visitas:</strong> quando ativada, usamos o Cloudflare Web Analytics, que conta acessos às páginas de forma agregada, sem cookies e sem identificar quem visita.</li>
+          <li><strong>Áudio de histórias (opcional):</strong> se você contar sua história por áudio, ele é enviado ao serviço de inteligência artificial da Cloudflare (Workers AI) apenas para ser transformado em texto e revisado. O áudio não é guardado; só o texto que você conferir e enviar.</li>
         </ul>
         <h2>3. Para que usamos</h2>
         <ul>
