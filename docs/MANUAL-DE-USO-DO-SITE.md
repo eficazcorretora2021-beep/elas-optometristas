@@ -46,6 +46,8 @@ Endereço: **/comunidade**. É aqui que uma optometrista pede para entrar no gru
 ![Formulário de ingresso na comunidade](imagens/comunidade.jpg)
 *Formulário de ingresso na comunidade*
 
+**Link só com o formulário:** para mandar por WhatsApp ou Instagram, use **/cadastro** (https://elas-optometristas.eficaz.workers.dev/cadastro). Ele mostra apenas o formulário, sem o menu do site, e o pedido vai para o mesmo lugar no painel (**Cadastros**).
+
 A entrada no grupo **nunca é automática**. O pedido vai para o painel, uma administradora analisa e, se aprovar, envia um convite individual.
 
 ## 3. Acompanhar a solicitação
@@ -96,6 +98,8 @@ Em **/historias** aparecem os depoimentos aprovados. Qualquer integrante pode co
 
 ![Formulário para enviar uma história](imagens/enviar-historia.jpg)
 *Formulário para enviar uma história*
+
+**Contar por áudio:** no campo **Sua história**, a pessoa pode tocar em **Contar por áudio** e **Gravar agora** (ou **Enviar arquivo de áudio**, como um áudio do WhatsApp), com até 5 minutos. O site transforma a fala em texto já revisado (pontuação e correções) e coloca no campo, para ela conferir e ajustar antes de enviar. O áudio não fica guardado.
 
 ## 8. Vamos denunciar (canal de relatos)
 
@@ -167,6 +171,8 @@ O menu da esquerda mostra só as telas que a sua função pode usar. No final de
 
 ![Análise de um pedido (dados de exemplo)](imagens/adm-cadastro.jpg)
 *Análise de um pedido (dados de exemplo)*
+
+**Mensagem de boas-vindas:** ao aprovar, o campo **Mensagem de boas-vindas** já vem preenchido com a mensagem padrão. Ela aparece para a pessoa na consulta da solicitação e entra na mensagem do botão **Enviar convite pelo WhatsApp**. Para trocar a mensagem padrão, vá em **Configurações → Mensagem de boas-vindas**.
 
 A **nota interna** só a equipe vê. A recusa mostra para a candidata a mensagem padrão.
 
