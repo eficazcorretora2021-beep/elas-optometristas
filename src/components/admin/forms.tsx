@@ -205,3 +205,24 @@ export function BuiltinImageCard({ path, label, current, overridden, canEdit }: 
     </figure>
   );
 }
+
+/** Lançamento do site: enquanto desligado, o formulário avulso /cadastro não mostra link para o site. */
+export function LaunchForm({ on }: { on: boolean }) {
+  const [state, action] = useActionState(saveSettings, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <input type="hidden" name="key" value="lancamento" />
+      <h2 className="text-lg font-semibold text-navy-900">Lançamento do site</h2>
+      <p className="text-sm text-slate-600">
+        O formulário de cadastro avulso (<code>/cadastro</code>) não mostra nenhum link para o site enquanto esta opção estiver desligada.
+        Ligue quando o site for apresentado.
+      </p>
+      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-cream-200 bg-white p-3 text-sm">
+        <input type="checkbox" name="mostrar_site" value="sim" defaultChecked={on} className="mt-0.5 h-4 w-4 accent-navy-800" />
+        <span>Mostrar o link do site no formulário de cadastro</span>
+      </label>
+      <FormAlert state={state} />
+      <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
+    </form>
+  );
+}

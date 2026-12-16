@@ -349,6 +349,7 @@ const SETTINGS_KEYS: Record<string, string[]> = {
   redes_sociais: ["instagram_usuario", "instagram_url", "whatsapp_publico", "facebook_url", "linkedin_url", "youtube_url"],
   seo: ["google_site_verification", "analytics_id"],
   boas_vindas: ["mensagem"],
+  lancamento: ["mostrar_site"],
 };
 
 export async function saveSettings(_: ActionState | null, fd: FormData): Promise<ActionState> {

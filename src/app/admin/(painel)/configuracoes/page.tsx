@@ -1,7 +1,7 @@
 import { requireStaff } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { FEATURES } from "@/lib/constants";
-import { FeaturesForm, SettingsForm } from "@/components/admin/forms";
+import { FeaturesForm, LaunchForm, SettingsForm } from "@/components/admin/forms";
 import { ThemeForm } from "@/components/admin/ThemeForm";
 import { normalizeTheme } from "@/lib/theme";
 import { welcomeMessage } from "@/lib/welcome";
@@ -26,6 +26,7 @@ export default async function Configuracoes() {
         { name: "whatsapp_publico", label: "WhatsApp público (opcional)" }, { name: "facebook_url", label: "Facebook" },
         { name: "linkedin_url", label: "LinkedIn" }, { name: "youtube_url", label: "YouTube" },
       ]} />
+      <LaunchForm on={s.lancamento?.mostrar_site === "sim"} />
       <FeaturesForm features={FEATURES} values={s.recursos} />
       <SettingsForm section="seo" title="Google e contagem de visitas" values={s.seo} fields={[
         { name: "google_site_verification", label: "Código de verificação do Google Search Console", hint: "Apenas o valor do content da meta tag." },

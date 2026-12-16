@@ -8,7 +8,9 @@ import { PhotoInput } from "./PhotoInput";
 
 const UF_OPTIONS = Object.fromEntries(STATES.map((s) => [s.uf, `${s.name} (${s.uf})`]));
 
-export function MembershipForm() {
+/** standalone: formulário avulso (/cadastro), sem links para as páginas do site. */
+export function MembershipForm({ standalone = false }: { standalone?: boolean }) {
+  const base = standalone ? "/cadastro" : "";
   const [state, action] = useActionState(submitMembership, null);
   const [education, setEducation] = useState("");
   const f = state?.fields ?? {};
@@ -35,7 +37,7 @@ export function MembershipForm() {
         <p className="text-sm text-slate-600">
           A entrada no grupo acontece somente por convite individual e depende da sua aceitação. Não há inclusão automática.
         </p>
-        <Link href="/comunidade/status" className="btn-navy">Acompanhar minha solicitação</Link>
+        <Link href={standalone ? "/cadastro/status" : "/comunidade/status"} className="btn-navy">Acompanhar minha solicitação</Link>
       </div>
     );
   }
@@ -61,7 +63,7 @@ export function MembershipForm() {
           Autorizo o tratamento dos meus dados pessoais pela ELAS OPTOMETRISTAS para analisar minha solicitação e administrar minha participação na comunidade. <span className="text-gold-600">*</span>
         </Check>
         <Check name="consent_privacy" required>
-          Li e concordo com a <Link href="/privacidade" target="_blank" className="font-semibold underline">Política de Privacidade</Link> e os <Link href="/termos" target="_blank" className="font-semibold underline">Termos de Uso</Link>. <span className="text-gold-600">*</span>
+          Li e concordo com a <Link href={`${base}/privacidade`} target="_blank" className="font-semibold underline">Política de Privacidade</Link> e os <Link href={`${base}/termos`} target="_blank" className="font-semibold underline">Termos de Uso</Link>. <span className="text-gold-600">*</span>
         </Check>
         <Check name="consent_image">
           Autorizo, de forma independente, o uso da minha fotografia em materiais da rede. (Opcional. Sem esta autorização sua foto fica visível somente para as administradoras.)

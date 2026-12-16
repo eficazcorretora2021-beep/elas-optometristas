@@ -13,6 +13,8 @@ export type Settings = {
   tema: Record<string, string>;
   /** mensagem de boas-vindas para integrantes aprovadas (ver src/lib/welcome.ts) */
   boas_vindas: Record<string, string>;
+  /** mostrar_site = "sim" depois do lançamento: o formulário /cadastro passa a mostrar o link do site */
+  lancamento: Record<string, string>;
 };
 
 const DEFAULTS: Settings = {
@@ -23,6 +25,7 @@ const DEFAULTS: Settings = {
   imagens: {},
   tema: {},
   boas_vindas: {},
+  lancamento: {},
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {
