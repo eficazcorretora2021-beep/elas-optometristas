@@ -15,7 +15,11 @@ export const NAV = [
   { href: "/contato", label: "Contato" },
 ];
 
-export function Header() {
+const PROTEGIDAS = { href: "/elas-protegidas", label: "ELAS PROTEGIDAS" };
+
+export function Header({ protegidas = false }: { protegidas?: boolean }) {
+  // ELAS PROTEGIDAS entra no menu (antes de "Contato") depois que é aprovado em Configurações.
+  const nav = protegidas ? [...NAV.slice(0, -1), PROTEGIDAS, NAV[NAV.length - 1]] : NAV;
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -28,12 +32,12 @@ export function Header() {
           <span className="sm:hidden"><Logo compact /></span>
         </Link>
         <nav className="hidden xl:block" aria-label="Menu principal">
-          <ul className="flex items-center gap-1">
-            {NAV.map((n) => (
+          <ul className="flex items-center gap-0.5 2xl:gap-1">
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
-                  className={`rounded-full px-3 py-2 text-sm transition ${active(n.href) ? "bg-navy-900 text-cream-50" : "text-navy-800 hover:bg-cream-200"}`}
+                  className={`whitespace-nowrap rounded-full px-2 py-2 text-sm transition 2xl:px-3 ${active(n.href) ? "bg-navy-900 text-cream-50" : "text-navy-800 hover:bg-cream-200"}`}
                 >
                   {n.label}
                 </Link>
@@ -60,7 +64,7 @@ export function Header() {
       {open && (
         <nav id="menu-mobile" className="border-t border-cream-200 bg-cream-50 xl:hidden" aria-label="Menu principal">
           <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-3">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}

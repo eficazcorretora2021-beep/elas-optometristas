@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
-export type Role = "admin_geral" | "moderadora" | "oportunidades" | "noticias";
-export type Staff = { id: string; email: string; full_name: string | null; role: Role };
+export type Role = "admin_geral" | "moderadora" | "oportunidades" | "noticias" | "corretora";
+export type Staff = { id: string; email: string; full_name: string | null; role: Role; /** autorizada pela corretora (ELAS PROTEGIDAS) */ corretora: boolean };
 
 export async function getStaff(): Promise<Staff | null> {
   if (!isSupabaseConfigured) return null;
@@ -14,12 +14,21 @@ export async function getStaff(): Promise<Staff | null> {
   if (!uid) return null;
   const { data } = await supabase.from("profiles").select("id,email,full_name,role,active").eq("id", uid).maybeSingle();
   if (!data || !data.active || !data.role) return null;
-  return data as Staff;
+  // A equipe da corretora é definida pela própria corretora (tabela corretora_members).
+  const { data: isCorretora } = await supabase.rpc("is_corretora");
+  return { ...(data as Omit<Staff, "corretora">), corretora: isCorretora === true };
 }
 
 export function can(staff: Staff | null, ...roles: Role[]) {
   if (!staff) return false;
   return staff.role === "admin_geral" || roles.includes(staff.role);
+}
+
+/** Exige sessão válida e autorização da corretora. Nem a administradora geral entra sem ela. */
+export async function requireCorretora(): Promise<Staff> {
+  const staff = await requireStaff();
+  if (!staff.corretora) redirect("/admin?erro=permissao");
+  return staff;
 }
 
 /** Exige sessão válida (com MFA, quando cadastrado) e um dos papéis. */

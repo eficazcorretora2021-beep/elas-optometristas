@@ -351,6 +351,7 @@ const SETTINGS_KEYS: Record<string, string[]> = {
   seo: ["google_site_verification", "analytics_id"],
   boas_vindas: ["mensagem"],
   lancamento: ["mostrar_site"],
+  elas_protegidas: ["publicado"],
 };
 
 export async function saveSettings(_: ActionState | null, fd: FormData): Promise<ActionState> {

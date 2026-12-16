@@ -13,7 +13,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const { count: c } = await q;
     return c ?? 0;
   };
+  const pendingQuotes = staff.corretora ? await count("insurance_requests", (q) => q.eq("status", "pendente")) : 0;
   const cards: { label: string; value: number; href: string; show: boolean; alert?: boolean }[] = [
+    { label: "Cotações de seguro pendentes", value: pendingQuotes, href: "/admin/corretora?status=pendente", show: staff.corretora, alert: true },
     { label: "Cadastros aguardando análise", value: can(staff, "moderadora") ? await count("membership_requests", (q) => q.eq("status", "aguardando")) : 0, href: "/admin/cadastros?status=aguardando", show: can(staff, "moderadora"), alert: true },
     { label: "Integrantes aprovadas", value: can(staff, "moderadora") ? await count("membership_requests", (q) => q.eq("status", "aprovada")) : 0, href: "/admin/cadastros?status=aprovada", show: can(staff, "moderadora") },
     { label: "Vagas aguardando aprovação", value: can(staff, "oportunidades") ? await count("opportunities", (q) => q.eq("status", "aguardando")) : 0, href: "/admin/conteudo/oportunidades?status=aguardando", show: can(staff, "oportunidades"), alert: true },

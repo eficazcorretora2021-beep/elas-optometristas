@@ -144,7 +144,7 @@ export const ROLES: Record<string, RoleInfo> = {
     description: "Acesso total, equipe, configurações, exportação e histórico.",
     summary: "Cuida de tudo no painel. É a única que pode dar acesso a outras pessoas e mudar as configurações do site.",
     can: [
-      "Ver e fazer tudo o que as outras três funções fazem",
+      "Ver e fazer tudo o que a moderadora, a responsável por oportunidades e a responsável por notícias fazem",
       "Aprovar ou recusar cadastros, depoimentos e relatos",
       "Publicar notícias, vagas, cursos, fornecedores e agenda",
       "Convidar pessoas para o painel, trocar a função delas ou tirar o acesso",
@@ -152,7 +152,10 @@ export const ROLES: Record<string, RoleInfo> = {
       "Trocar as imagens fixas do site e cadastrar as administradoras do WhatsApp",
       "Exportar dados, atender pedidos LGPD e ver o histórico de ações",
     ],
-    cannot: ["Tirar o próprio acesso (outra administradora geral precisa fazer isso)"],
+    cannot: [
+      "Tirar o próprio acesso (outra administradora geral precisa fazer isso)",
+      "Ver as solicitações de seguro do ELAS PROTEGIDAS, a menos que a corretora a autorize",
+    ],
   },
   moderadora: {
     label: "Moderadora",
@@ -186,6 +189,19 @@ export const ROLES: Record<string, RoleInfo> = {
       "Ver os cadastros das integrantes, depoimentos, relatos ou mensagens",
       "Publicar notícias, cursos, fornecedores ou agenda",
       "Mudar configurações do site ou dar acesso a outras pessoas",
+    ],
+  },
+  corretora: {
+    label: "Equipe da corretora (ELAS PROTEGIDAS)",
+    description: "Só a área ELAS PROTEGIDAS, se a corretora autorizar.",
+    summary: "Para quem trabalha na corretora e atende as cotações de seguro. Não vê nada da comunidade.",
+    can: [
+      "Entrar no painel e acessar só a área ELAS PROTEGIDAS",
+      "Ver e atender as solicitações de cotação, depois que a corretora autorizar a pessoa em ELAS PROTEGIDAS → Equipe da corretora",
+    ],
+    cannot: [
+      "Ver cadastros, depoimentos, relatos, mensagens ou qualquer dado da comunidade",
+      "Publicar conteúdo, mudar configurações do site ou dar acesso a outras pessoas",
     ],
   },
   noticias: {

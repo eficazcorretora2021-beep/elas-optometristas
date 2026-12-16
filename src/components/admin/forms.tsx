@@ -299,3 +299,25 @@ export function PreviewLinkForm({ active, createdAt }: { active: boolean; create
     </div>
   );
 }
+
+/** Aprovação do ELAS PROTEGIDAS (Configurações). */
+export function ProtegidasPublishForm({ on }: { on: boolean }) {
+  const [state, action] = useActionState(saveSettings, null);
+  return (
+    <form action={action} className="card space-y-3 p-5">
+      <input type="hidden" name="key" value="elas_protegidas" />
+      <h2 className="text-lg font-semibold text-navy-900">ELAS PROTEGIDAS (seguros)</h2>
+      <p className="text-sm text-slate-600">
+        {on
+          ? "Aprovado: aparece no menu do site e qualquer visitante pode abrir."
+          : "Em teste: só quem está logada no painel consegue abrir o endereço /elas-protegidas. Não aparece no menu."}
+      </p>
+      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-cream-200 bg-white p-3 text-sm">
+        <input type="checkbox" name="publicado" value="sim" defaultChecked={on} className="mt-0.5 h-4 w-4 accent-navy-800" />
+        <span><strong>Publicar o ELAS PROTEGIDAS</strong> no menu do site</span>
+      </label>
+      <FormAlert state={state} />
+      <SubmitButton className="btn-navy btn-sm">Salvar</SubmitButton>
+    </form>
+  );
+}

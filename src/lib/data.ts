@@ -17,6 +17,8 @@ export type Settings = {
   lancamento: Record<string, string>;
   /** link secreto de prévia: só o resumo (hash) do código e a data (ver src/lib/preview.ts) */
   previa: Record<string, string>;
+  /** publicado = "sim" depois que o ELAS PROTEGIDAS é aprovado: entra no menu e abre ao público */
+  elas_protegidas: Record<string, string>;
 };
 
 const DEFAULTS: Settings = {
@@ -29,6 +31,7 @@ const DEFAULTS: Settings = {
   boas_vindas: {},
   lancamento: {},
   previa: {},
+  elas_protegidas: {},
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {

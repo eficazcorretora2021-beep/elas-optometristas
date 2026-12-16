@@ -271,7 +271,7 @@ Cuida de tudo no painel. É a única que pode dar acesso a outras pessoas e muda
 
 **Pode:**
 
-- Ver e fazer tudo o que as outras três funções fazem
+- Ver e fazer tudo o que a moderadora, a responsável por oportunidades e a responsável por notícias fazem
 - Aprovar ou recusar cadastros, depoimentos e relatos
 - Publicar notícias, vagas, cursos, fornecedores e agenda
 - Convidar pessoas para o painel, trocar a função delas ou tirar o acesso
@@ -282,6 +282,7 @@ Cuida de tudo no painel. É a única que pode dar acesso a outras pessoas e muda
 **Não pode:**
 
 - Tirar o próprio acesso (outra administradora geral precisa fazer isso)
+- Ver as solicitações de seguro do ELAS PROTEGIDAS, a menos que a corretora a autorize
 
 ### Moderadora
 
@@ -318,6 +319,20 @@ Cuida só do mural de vagas e oportunidades.
 - Ver os cadastros das integrantes, depoimentos, relatos ou mensagens
 - Publicar notícias, cursos, fornecedores ou agenda
 - Mudar configurações do site ou dar acesso a outras pessoas
+
+### Equipe da corretora (ELAS PROTEGIDAS)
+
+Para quem trabalha na corretora e atende as cotações de seguro. Não vê nada da comunidade.
+
+**Pode:**
+
+- Entrar no painel e acessar só a área ELAS PROTEGIDAS
+- Ver e atender as solicitações de cotação, depois que a corretora autorizar a pessoa em ELAS PROTEGIDAS → Equipe da corretora
+
+**Não pode:**
+
+- Ver cadastros, depoimentos, relatos, mensagens ou qualquer dado da comunidade
+- Publicar conteúdo, mudar configurações do site ou dar acesso a outras pessoas
 
 ### Responsável por notícias
 
@@ -378,6 +393,24 @@ Pedidos feitos em **/meus-dados** chegam aqui. Confirme a identidade da pessoa, 
 
 ![Exportar e backup](imagens/adm-exportar.jpg)
 *Exportar e backup*
+
+## 22-A. ELAS PROTEGIDAS (seguros, área da corretora)
+
+O ELAS PROTEGIDAS fica no endereço **/elas-protegidas** do próprio site. A visitante escolhe um dos 6 seguros (vida, ótica, gabinete, residencial, equipamentos e automóvel), responde o formulário em 3 etapas, confere o resumo, aceita o aviso de privacidade e toca em **SOLICITAR COTAÇÃO**. A solicitação fica guardada no painel e abre o WhatsApp da corretora com a mensagem pronta.
+
+**Publicar:** enquanto estiver em teste, só quem está logada no painel abre /elas-protegidas. Para aprovar, vá em **Configurações → ELAS PROTEGIDAS**, marque **Publicar o ELAS PROTEGIDAS** e salve. Aí ele aparece no menu.
+
+**Trocar o WhatsApp da corretora:**
+
+1. No painel, clique em **ELAS PROTEGIDAS (corretora)** no menu da esquerda.
+2. Clique em **WhatsApp, dados e equipe**.
+3. Digite o novo número com DDD no campo **WhatsApp oficial da corretora** e clique em **Salvar**. Vale na hora, sem mexer no código.
+
+**Atender uma solicitação:** abra a solicitação na lista, use **Conversar no WhatsApp** e registre em **Atendimento**: situação (pendente, em atendimento, cotação enviada, proposta aceita ou encerrada), seguradora consultada, valor da proposta, data de retorno e observações. Use os filtros por modalidade, situação, estado, cidade e data, e **Exportar relatório (CSV)** para abrir no Excel.
+
+**Quem vê os dados:** só as pessoas da **Equipe da corretora** (na mesma tela de configurações). Nem a administradora geral da comunidade vê sem estar nessa lista. Para incluir alguém, a pessoa precisa ter acesso ao painel; para quem só atende seguros, a administradora geral convida com a função **Equipe da corretora**.
+
+**LGPD:** o formulário não pede CPF, documentos nem dados de saúde. Solicitações encerradas são apagadas sozinhas depois de 12 meses, e as sem proposta aceita depois de 24 meses. Para atender um pedido de exclusão, abra a solicitação e use **Excluir definitivamente**.
 
 ## 23. Minha conta e segurança
 

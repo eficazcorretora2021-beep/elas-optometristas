@@ -7,7 +7,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const s = await getSettings();
   return (
     <ImageOverridesProvider value={s.imagens ?? {}}>
-      <Header />
+      <Header protegidas={s.elas_protegidas?.publicado === "sim"} />
       <main id="conteudo">{children}</main>
       <Footer />
     </ImageOverridesProvider>
