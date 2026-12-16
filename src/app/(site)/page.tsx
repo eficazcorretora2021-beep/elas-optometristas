@@ -18,7 +18,7 @@ async function loadHome() {
   const newsCols = "id,slug,title,summary,image_url,image_alt,category,source_name,source_url,published_date,cta_label,cta_url,area,updated_at";
   const [highlights, news, opps, courses, suppliers, stories] = await Promise.all([
     supabase.from("news").select(newsCols).eq("status", "publicado").not("area", "is", null).order("published_date", { ascending: false }).order("updated_at", { ascending: false }),
-    supabase.from("news").select(newsCols).eq("status", "publicado").order("published_date", { ascending: false }).limit(4),
+    supabase.from("news").select(newsCols).eq("status", "publicado").order("published_date", { ascending: false }).limit(8),
     supabase.from("public_opportunities").select("*").eq("status", "publicada").order("urgent", { ascending: false }).order("created_at", { ascending: false }).limit(6),
     supabase.from("courses").select("*").eq("status", "publicado").order("start_date", { ascending: true, nullsFirst: false }).limit(3),
     supabase.from("suppliers").select("*").eq("status", "publicado").order("sponsored", { ascending: false }).order("name").limit(4),
@@ -75,10 +75,10 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* TRÊS ÁREAS DE DEBATE */}
-      <section className="relative -mt-8 pb-4" aria-labelledby="debates">
+      {/* ÚLTIMAS NOTÍCIAS: os três destaques e, abaixo, outras notícias recentes (sem repetir) */}
+      <section className="pt-14 pb-4" aria-label="Últimas notícias">
         <Container>
-          <h2 id="debates" className="sr-only">Debates nacionais</h2>
+          <SectionHeader eyebrow="Informação com fonte" title="Últimas notícias" action={<Link href="/noticias" className="btn-outline">Todas as notícias</Link>} />
           {!data && <NotConfigured />}
           <div className="grid gap-5 md:grid-cols-3">
             {Object.entries(HIGHLIGHT_AREAS).map(([key, area]) => {
@@ -128,6 +128,13 @@ export default async function Home() {
               );
             })}
           </div>
+          {data && (() => {
+            const shown = new Set(Object.values(data.byArea).filter(Boolean).map((n) => n!.id));
+            const others = data.news.filter((n) => !shown.has(n.id)).slice(0, 4);
+            return others.length > 0 ? (
+              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{others.map((n) => <NewsCard key={n.id} n={n} />)}</div>
+            ) : null;
+          })()}
         </Container>
       </section>
 
@@ -167,18 +174,6 @@ export default async function Home() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{data.opps.map((o) => <OpportunityCard key={o.id} o={o} />)}</div>
           ) : (
             <EmptyState title="Nenhuma oportunidade publicada no momento" description="Conhece uma vaga? Envie para o mural. A equipe revisa antes de publicar." action={<Link href="/oportunidades/nova" className="btn-gold btn-sm">Divulgar oportunidade</Link>} />
-          )}
-        </Container>
-      </section>
-
-      {/* NOTÍCIAS */}
-      <section className="py-16">
-        <Container>
-          <SectionHeader eyebrow="Informação com fonte" title="Últimas notícias" action={<Link href="/noticias" className="btn-outline">Todas as notícias</Link>} />
-          {data && data.news.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{data.news.map((n) => <NewsCard key={n.id} n={n} />)}</div>
-          ) : (
-            <EmptyState title="Em breve, as primeiras notícias" />
           )}
         </Container>
       </section>
