@@ -46,8 +46,9 @@ export function DecisionForm({ id, status, admins, defaults, refusal }: Props) {
             <p className="field-hint">Se informado, aparece para a integrante na consulta de situação. Você também pode enviar o convite direto pelo WhatsApp.</p>
           </div>
           <div>
-            <label className="field-label">Mensagem de boas-vindas (opcional)</label>
-            <textarea name="message_to_applicant" defaultValue={defaults.message_to_applicant} rows={2} className="field-input" />
+            <label className="field-label">Mensagem de boas-vindas</label>
+            <textarea name="message_to_applicant" defaultValue={defaults.message_to_applicant} rows={6} className="field-input" />
+            <p className="field-hint">Já vem preenchida com a mensagem padrão (Configurações). Pode ajustar só para esta pessoa.</p>
           </div>
         </>
       )}

@@ -4,6 +4,7 @@ import { FEATURES } from "@/lib/constants";
 import { FeaturesForm, SettingsForm } from "@/components/admin/forms";
 import { ThemeForm } from "@/components/admin/ThemeForm";
 import { normalizeTheme } from "@/lib/theme";
+import { welcomeMessage } from "@/lib/welcome";
 
 export default async function Configuracoes() {
   await requireStaff("admin_geral");
@@ -12,6 +13,9 @@ export default async function Configuracoes() {
     <div className="max-w-5xl space-y-6">
       <h1 className="text-3xl font-semibold text-navy-900">Configurações</h1>
       <ThemeForm current={normalizeTheme(s.tema)} />
+      <SettingsForm section="boas_vindas" title="Mensagem de boas-vindas" values={{ mensagem: welcomeMessage(s) }} fields={[
+        { name: "mensagem", label: "Mensagem enviada a cada integrante aprovada", textarea: true, hint: "Vai automaticamente na aprovação: aparece para ela na consulta da solicitação e entra na mensagem do botão 'Enviar convite pelo WhatsApp'. Apague tudo e salve para voltar à mensagem original." },
+      ]} />
       <SettingsForm section="institucional" title="Informações institucionais" values={s.institucional} fields={[
         { name: "nome", label: "Nome" }, { name: "slogan", label: "Slogan" }, { name: "subtitulo", label: "Subtítulo" },
         { name: "email_contato", label: "E-mail de contato" }, { name: "email_privacidade", label: "E-mail da encarregada de dados (LGPD)" },

@@ -7,6 +7,8 @@ import { EDUCATION, INVITE_STATUS, REFUSAL_MESSAGE, REQUEST_STATUS } from "@/lib
 import { formatDateTime, formatPhone, instagramUrl, waLink } from "@/lib/format";
 import { deleteMembership, setInviteStatus } from "@/app/admin/actions";
 import { DecisionForm } from "@/components/admin/DecisionForm";
+import { getSettings } from "@/lib/data";
+import { welcomeMessage } from "@/lib/welcome";
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return <div className="grid grid-cols-[170px_1fr] gap-2 border-b border-cream-200 py-2 text-sm"><dt className="text-slate-500">{k}</dt><dd>{v || "—"}</dd></div>;
@@ -26,9 +28,10 @@ export default async function CadastroDetail({ params }: { params: Promise<{ id:
   ]);
   const waAdmin = (admins ?? []).find((a) => a.id === r.whatsapp_admin_id);
   const firstName = r.full_name.split(" ")[0];
+  const welcome = r.message_to_applicant || welcomeMessage(await getSettings());
   const inviteText = r.invite_link
-    ? `Olá, ${firstName}! Aqui é da ELAS OPTOMETRISTAS. Sua solicitação foi aprovada. Este é o seu convite individual para a nossa comunidade: ${r.invite_link} . A entrada só acontece se você aceitar. Seja bem-vinda!`
-    : `Olá, ${firstName}! Aqui é da ELAS OPTOMETRISTAS. Sua solicitação foi aprovada. Posso enviar seu convite individual para a comunidade?`;
+    ? `Olá, ${firstName}! Aqui é da ELAS OPTOMETRISTAS. Sua solicitação foi aprovada. Este é o seu convite individual para a nossa comunidade: ${r.invite_link} . A entrada só acontece se você aceitar.\n\n${welcome}`
+    : `Olá, ${firstName}! Aqui é da ELAS OPTOMETRISTAS. Sua solicitação foi aprovada. Posso enviar seu convite individual para a comunidade?\n\n${welcome}`;
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -61,7 +64,7 @@ export default async function CadastroDetail({ params }: { params: Promise<{ id:
             id={r.id}
             status={r.status}
             admins={(admins ?? []).map((a) => ({ id: a.id, name: a.name }))}
-            defaults={{ whatsapp_admin_id: r.whatsapp_admin_id ?? "", invite_link: r.invite_link ?? "", message_to_applicant: r.message_to_applicant ?? "", internal_note: r.internal_note ?? "" }}
+            defaults={{ whatsapp_admin_id: r.whatsapp_admin_id ?? "", invite_link: r.invite_link ?? "", message_to_applicant: r.message_to_applicant ?? (r.status === "aprovada" ? "" : welcome), internal_note: r.internal_note ?? "" }}
             refusal={REFUSAL_MESSAGE}
           />
           {r.status === "aprovada" && (

@@ -11,6 +11,8 @@ export type Settings = {
   imagens: Record<string, string>;
   /** cores escolhidas no painel (ver src/lib/theme.ts) */
   tema: Record<string, string>;
+  /** mensagem de boas-vindas para integrantes aprovadas (ver src/lib/welcome.ts) */
+  boas_vindas: Record<string, string>;
 };
 
 const DEFAULTS: Settings = {
@@ -20,6 +22,7 @@ const DEFAULTS: Settings = {
   seo: {},
   imagens: {},
   tema: {},
+  boas_vindas: {},
 };
 
 export const getSettings = cache(async (): Promise<Settings> => {

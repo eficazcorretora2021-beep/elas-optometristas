@@ -24,7 +24,7 @@ export function StatusForm() {
           {d.status === "aprovada" && (
             <>
               <p className="text-slate-700">Parabéns, {d.first_name}! Seu ingresso foi aprovado. Seja muito bem-vinda à ELAS OPTOMETRISTAS.</p>
-              {d.message && <p className="rounded-lg bg-cream-100 p-3 text-sm text-slate-700">{d.message}</p>}
+              {d.message && <p className="whitespace-pre-line rounded-lg bg-cream-100 p-3 text-sm text-slate-700">{d.message}</p>}
               {d.invite_link ? (
                 <div className="space-y-2">
                   <a href={d.invite_link} target="_blank" rel="noopener noreferrer" className="btn-gold">Abrir meu convite do WhatsApp</a>
@@ -39,7 +39,7 @@ export function StatusForm() {
           {d.status === "info_solicitada" && (
             <>
               <p className="text-slate-700">A equipe precisa de mais informações para concluir a análise:</p>
-              {d.message && <p className="rounded-lg bg-cream-100 p-3 text-sm text-slate-700">{d.message}</p>}
+              {d.message && <p className="whitespace-pre-line rounded-lg bg-cream-100 p-3 text-sm text-slate-700">{d.message}</p>}
               <p className="text-sm text-slate-600">Responda pela página de contato informando seu protocolo.</p>
             </>
           )}

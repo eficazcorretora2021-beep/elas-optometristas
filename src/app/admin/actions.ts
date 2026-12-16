@@ -6,6 +6,8 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { purgeSiteCache } from "@/lib/cache/purge";
 import { DEFAULT_THEME, checkTheme } from "@/lib/theme";
+import { welcomeMessage } from "@/lib/welcome";
+import { getSettings } from "@/lib/data";
 import { SUPABASE_URL } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -182,7 +184,8 @@ export async function decideMembership(_: ActionState | null, fd: FormData): Pro
       decided_at: new Date().toISOString(),
       whatsapp_admin_id: wa,
       invite_link: invite || null,
-      message_to_applicant: s(fd, "message_to_applicant") || null,
+      // Sem mensagem própria, vai a mensagem de boas-vindas padrão (Configurações).
+      message_to_applicant: s(fd, "message_to_applicant") || welcomeMessage(await getSettings()),
     });
   } else if (decision === "recusada") {
     Object.assign(patch, { status: "recusada", decided_at: new Date().toISOString(), invite_link: null, message_to_applicant: null });
@@ -345,6 +348,7 @@ const SETTINGS_KEYS: Record<string, string[]> = {
   institucional: ["nome", "slogan", "subtitulo", "apresentacao", "missao", "email_contato", "email_privacidade"],
   redes_sociais: ["instagram_usuario", "instagram_url", "whatsapp_publico", "facebook_url", "linkedin_url", "youtube_url"],
   seo: ["google_site_verification", "analytics_id"],
+  boas_vindas: ["mensagem"],
 };
 
 export async function saveSettings(_: ActionState | null, fd: FormData): Promise<ActionState> {
