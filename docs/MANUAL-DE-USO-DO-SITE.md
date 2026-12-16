@@ -50,6 +50,8 @@ Endereço: **/comunidade**. É aqui que uma optometrista pede para entrar no gru
 
 **Site fechado até o lançamento ("Em breve"):** enquanto o site não for lançado, qualquer pessoa que abrir o endereço do site (ou qualquer página dele) vê só a página **Em breve**, com o botão para fazer o cadastro. O formulário **/cadastro** continua funcionando normalmente. Você e a equipe, logadas no painel, continuam vendo o site completo. No dia do lançamento, vá em **Configurações → Lançamento do site**, marque **Lançar o site** e clique em **Salvar**. Em até 1 minuto o site abre para todas as pessoas, e o formulário passa a mostrar o link do site.
 
+**Ver o site antes do lançamento em outro celular (link de prévia):** em **Configurações → Link de prévia**, clique em **Gerar link de prévia**. O link aparece uma única vez: clique em **Copiar link** ou **Enviar pelo WhatsApp**. Quem abrir o link passa a ver o site completo naquele aparelho, sem entrar no painel. Peça para não repassar. Para cortar o acesso de todos, clique em **Desligar link**. **Gerar link novo** desliga o antigo. O site não reconhece número de telefone; quem libera o aparelho é o link.
+
 A entrada no grupo **nunca é automática**. O pedido vai para o painel, uma administradora analisa e, se aprovar, envia um convite individual.
 
 ## 3. Acompanhar a solicitação
