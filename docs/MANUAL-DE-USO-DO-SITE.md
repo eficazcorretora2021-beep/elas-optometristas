@@ -48,6 +48,8 @@ Endereço: **/comunidade**. É aqui que uma optometrista pede para entrar no gru
 
 **Link só com o formulário:** para mandar por WhatsApp ou Instagram, use **/cadastro** (https://elas-optometristas.eficaz.workers.dev/cadastro). Ele mostra apenas o formulário, sem o menu do site, e o pedido vai para o mesmo lugar no painel (**Cadastros**).
 
+**Site fechado até o lançamento ("Em breve"):** enquanto o site não for lançado, qualquer pessoa que abrir o endereço do site (ou qualquer página dele) vê só a página **Em breve**, com o botão para fazer o cadastro. O formulário **/cadastro** continua funcionando normalmente. Você e a equipe, logadas no painel, continuam vendo o site completo. No dia do lançamento, vá em **Configurações → Lançamento do site**, marque **Lançar o site** e clique em **Salvar**. Em até 1 minuto o site abre para todas as pessoas, e o formulário passa a mostrar o link do site.
+
 A entrada no grupo **nunca é automática**. O pedido vai para o painel, uma administradora analisa e, se aprovar, envia um convite individual.
 
 ## 3. Acompanhar a solicitação
