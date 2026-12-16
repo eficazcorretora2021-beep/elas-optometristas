@@ -57,7 +57,7 @@ export default async function NewsPage({ params }: { params: Promise<{ slug: str
       <Container className="max-w-3xl">
         {n.image_url && (
           <figure className="-mt-2 mb-8 overflow-hidden rounded-2xl">
-            <SiteImg src={n.image_url} alt={n.image_alt ?? ""} className="max-h-[420px] w-full object-cover" />
+            <SiteImg src={n.image_url} alt={n.image_alt ?? ""} className="aspect-[3/2] w-full object-cover" />
             {n.image_credit && <figcaption className="mt-1 text-xs text-slate-500">Imagem: {n.image_credit}</figcaption>}
           </figure>
         )}

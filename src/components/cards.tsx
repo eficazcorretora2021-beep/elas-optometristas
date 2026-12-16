@@ -17,7 +17,7 @@ export function NewsCard({ n, compact = false }: { n: News; compact?: boolean })
   return (
     <article className="card group flex h-full flex-col overflow-hidden">
       {!compact && (
-        <Link href={`/noticias/${n.slug}`} className="block aspect-[16/9] overflow-hidden bg-navy-900">
+        <Link href={`/noticias/${n.slug}`} className="block aspect-[3/2] overflow-hidden bg-navy-900">
           <SiteImg src={n.image_url || "/imagens/temas/noticias.svg"} alt={n.image_alt ?? ""} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy" />
         </Link>
       )}

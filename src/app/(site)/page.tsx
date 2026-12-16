@@ -95,7 +95,7 @@ export default async function Home() {
                   const cta = safeUrl(n?.cta_url) ?? (n ? `/noticias/${n.slug}` : null);
                   return (
                     <article key={key} className="card flex h-full flex-col overflow-hidden">
-                      <div className="relative aspect-[16/9] bg-navy-900">
+                      <div className="relative aspect-[3/2] bg-navy-900">
                         <SiteImg src={n?.image_url || fallbackImg || "/imagens/temas/noticias.svg"} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
                         {/* O nome do destaque já aparece na imagem; fica só para leitores de tela. */}
                         {area && <span className="sr-only">{area.title}</span>}
