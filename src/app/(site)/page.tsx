@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/data";
 import { HIGHLIGHT_AREAS, SLOGAN } from "@/lib/constants";
 import { formatDate, instagramUrl, safeUrl } from "@/lib/format";
 import { Container, EmptyState, NotConfigured, SectionHeader } from "@/components/ui/misc";
-import { CourseCard, NewsCard, OpportunityCard, SupplierCard, TestimonialCard, type Course, type News, type Opportunity, type Supplier, type Testimonial } from "@/components/cards";
+import { CourseCard, OpportunityCard, SupplierCard, TestimonialCard, type Course, type News, type Opportunity, type Supplier, type Testimonial } from "@/components/cards";
 
 export const revalidate = 300;
 
@@ -80,60 +80,64 @@ export default async function Home() {
         <Container>
           <SectionHeader eyebrow="Informação com fonte" title="Últimas notícias" action={<Link href="/noticias" className="btn-outline">Todas as notícias</Link>} />
           {!data && <NotConfigured />}
-          <div className="grid gap-5 md:grid-cols-3">
-            {Object.entries(HIGHLIGHT_AREAS).map(([key, area]) => {
-              const n = data?.byArea[key];
-              const cta = safeUrl(n?.cta_url) ?? (n ? `/noticias/${n.slug}` : null);
-              return (
-                <article key={key} className="card flex flex-col overflow-hidden">
-                  <div className="relative aspect-[16/9] bg-navy-900">
-                    <SiteImg src={n?.image_url || AREA_IMAGES[key]} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
-                    {/* O nome do destaque já aparece na imagem; fica só para leitores de tela. */}
-                    <span className="sr-only">{area.title}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 p-5">
-                    {n ? (
-                      <>
-                        <div className="flex flex-wrap gap-2 text-xs text-slate-500">
-                          {n.category && <span className="font-semibold text-gold-700">{n.category}</span>}
-                          {n.published_date && <time>{formatDate(n.published_date)}</time>}
-                        </div>
-                        <h3 className="text-xl font-semibold leading-snug text-navy-900">
-                          <Link href={`/noticias/${n.slug}`} className="hover:text-gold-700">{n.title}</Link>
-                        </h3>
-                        {n.summary && <p className="line-clamp-4 text-sm text-slate-600">{n.summary}</p>}
-                        {n.source_name && (
-                          <p className="text-xs text-slate-500">
-                            Fonte:{" "}
-                            {/* Se a fonte e o botão levam ao mesmo endereço, o link fica só no botão. */}
-                            {safeUrl(n.source_url) && safeUrl(n.source_url) !== cta ? (
-                              <a href={n.source_url!} target="_blank" rel="noopener noreferrer" className="underline">{n.source_name}</a>
-                            ) : n.source_name}
-                          </p>
+          {(() => {
+            // Destaques e demais notícias num só bloco: todos os cartões do mesmo tamanho,
+            // lado a lado no computador (4 por linha) e um embaixo do outro no celular.
+            const shown = new Set(Object.values(data?.byArea ?? {}).filter(Boolean).map((n) => n!.id));
+            const others = (data?.news ?? []).filter((n) => !shown.has(n.id)).slice(0, 4);
+            const items: { key: string; n: (typeof others)[number] | null | undefined; area?: (typeof HIGHLIGHT_AREAS)[keyof typeof HIGHLIGHT_AREAS] ; fallbackImg?: string }[] = [
+              ...Object.entries(HIGHLIGHT_AREAS).map(([key, area]) => ({ key, n: data?.byArea[key], area, fallbackImg: AREA_IMAGES[key] })),
+              ...others.map((n) => ({ key: n.id, n })),
+            ];
+            return (
+              <div className="grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {items.map(({ key, n, area, fallbackImg }) => {
+                  const cta = safeUrl(n?.cta_url) ?? (n ? `/noticias/${n.slug}` : null);
+                  return (
+                    <article key={key} className="card flex h-full flex-col overflow-hidden">
+                      <div className="relative aspect-[16/9] bg-navy-900">
+                        <SiteImg src={n?.image_url || fallbackImg || "/imagens/temas/noticias.svg"} alt={n?.image_alt ?? ""} className="h-full w-full object-cover" />
+                        {/* O nome do destaque já aparece na imagem; fica só para leitores de tela. */}
+                        {area && <span className="sr-only">{area.title}</span>}
+                      </div>
+                      <div className="flex flex-1 flex-col gap-2 p-5">
+                        {n ? (
+                          <>
+                            <div className="flex flex-wrap gap-2 text-xs text-slate-500">
+                              {n.category && <span className="font-semibold text-gold-700">{n.category}</span>}
+                              {n.published_date && <time>{formatDate(n.published_date)}</time>}
+                            </div>
+                            <h3 className="text-lg font-semibold leading-snug text-navy-900">
+                              <Link href={`/noticias/${n.slug}`} className="hover:text-gold-700">{n.title}</Link>
+                            </h3>
+                            {n.summary && <p className="line-clamp-4 text-sm text-slate-600">{n.summary}</p>}
+                            {n.source_name && (
+                              <p className="text-xs text-slate-500">
+                                Fonte:{" "}
+                                {/* Se a fonte e o botão levam ao mesmo endereço, o link fica só no botão. */}
+                                {safeUrl(n.source_url) && safeUrl(n.source_url) !== cta ? (
+                                  <a href={n.source_url!} target="_blank" rel="noopener noreferrer" className="underline">{n.source_name}</a>
+                                ) : n.source_name}
+                              </p>
+                            )}
+                            <div className="mt-auto flex flex-wrap gap-2 pt-3">
+                              {cta && (
+                                <a href={cta} className="btn-navy btn-sm" {...(cta.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                                  {n.cta_label || "Saiba mais"}
+                                </a>
+                              )}
+                              <Link href={`/noticias/${n.slug}`} className="btn-ghost btn-sm">Ler completo</Link>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-sm text-slate-500">{area?.tagline}. Em breve, novo conteúdo verificado.</p>
                         )}
-                        <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                          {cta && (
-                            <a href={cta} className="btn-navy btn-sm" {...(cta.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                              {n.cta_label || "Saiba mais"}
-                            </a>
-                          )}
-                          <Link href={`/noticias/${n.slug}`} className="btn-ghost btn-sm">Ler completo</Link>
-                        </div>
-                      </>
-                    ) : (
-                      <p className="text-sm text-slate-500">{area.tagline}. Em breve, novo conteúdo verificado.</p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          {data && (() => {
-            const shown = new Set(Object.values(data.byArea).filter(Boolean).map((n) => n!.id));
-            const others = data.news.filter((n) => !shown.has(n.id)).slice(0, 4);
-            return others.length > 0 ? (
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{others.map((n) => <NewsCard key={n.id} n={n} />)}</div>
-            ) : null;
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            );
           })()}
         </Container>
       </section>
