@@ -106,7 +106,8 @@ export default async function Home() {
                         {n.source_name && (
                           <p className="text-xs text-slate-500">
                             Fonte:{" "}
-                            {safeUrl(n.source_url) ? (
+                            {/* Se a fonte e o botão levam ao mesmo endereço, o link fica só no botão. */}
+                            {safeUrl(n.source_url) && safeUrl(n.source_url) !== cta ? (
                               <a href={n.source_url!} target="_blank" rel="noopener noreferrer" className="underline">{n.source_name}</a>
                             ) : n.source_name}
                           </p>

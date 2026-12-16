@@ -66,7 +66,7 @@ export default async function NewsPage({ params }: { params: Promise<{ slug: str
           <p className="eyebrow">Fonte e verificação</p>
           <p>
             <span className="font-semibold">Fonte:</span>{" "}
-            {source ? <a href={source} target="_blank" rel="noopener noreferrer" className="text-gold-700 underline">{n.source_name || source}</a> : n.source_name || "Não informada"}
+            {source && source !== cta ? <a href={source} target="_blank" rel="noopener noreferrer" className="text-gold-700 underline">{n.source_name || source}</a> : n.source_name || "Não informada"}
           </p>
           {n.verified && n.verification_note && <p><span className="font-semibold">Verificação:</span> {n.verification_note}</p>}
           <div className="flex flex-wrap gap-2 pt-2">
